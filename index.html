@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAB PLC - SMK Mitra Industri 02</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2450'/%3E%3Cpath d='M5 16h7M12 9v14M20 9v14M20 16h7' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>:root{--navy:#16386b;--navy2:#0c2450;--red:#d61f2b;--ok:#1a7f47;--warn:#a96700;--ink:#10203a;--muted:#5b6b85;--line:#dde4ee;--surface:#fff;--bg:#f5f7fb;--soft:#eaf0f8;--aksi:#16386b;--aksi-t:#fff;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--r:12px;--rs:8px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e6ecf6;--muted:#9fb0ca;--line:#263651;--surface:#111d33;--bg:#0a1324;--soft:#1a2944;--aksi:#8db4ee;--aksi-t:#081a3c;--red:#ff7a80;--ok:#5bd092;--warn:#f0b34a;color-scheme:dark}}
+:root[data-theme=dark]{--ink:#e6ecf6;--muted:#9fb0ca;--line:#263651;--surface:#111d33;--bg:#0a1324;--soft:#1a2944;--aksi:#8db4ee;--aksi-t:#081a3c;--red:#ff7a80;--ok:#5bd092;--warn:#f0b34a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--aksi);outline-offset:2px}
+.t{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:var(--rs);padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.t:hover{border-color:var(--aksi)}.t.u{background:var(--aksi);border-color:var(--aksi);color:var(--aksi-t)}.t.b{color:var(--red)}.t:disabled{opacity:.5;cursor:not-allowed}.t.k{padding:5px 10px;font-size:13px}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:9px 11px;width:100%}label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.atas{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0c2450;color:#fff;flex-wrap:wrap}.atas b{font-size:16px}.atas .m{font:12px var(--mono);color:#b9c9e6}.atas .s{flex:1}.atas .t{background:transparent;border-color:#3d5687;color:#fff}
+.isi{max-width:1180px;margin:0 auto;padding:22px 18px 60px}h1{font-size:24px;margin:0 0 4px;text-wrap:balance}h2{font-size:17px;margin:26px 0 10px}.mu{color:var(--muted)}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.masuk{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0c2450}.masuk form{width:min(380px,100%);background:var(--surface);border-radius:16px;padding:28px}.masuk .t{width:100%;justify-content:center;margin-top:18px;padding:11px}
+.galat{color:var(--red);font-weight:600;font-size:14px;min-height:21px;margin-top:10px}
+.kartu{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.soal{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 16px;cursor:pointer}.soal:first-child{border-top:0}.soal:hover{background:var(--soft)}.soal .no{font:600 13px var(--mono);color:var(--muted);width:34px}
+.cip{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}.cip.ok{color:var(--ok)}.cip.warn{color:var(--warn)}.cip.red{color:var(--red)}
+.tab{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tab .t[aria-pressed=true]{background:var(--aksi);color:var(--aksi-t);border-color:var(--aksi)}
+.geser{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{font-size:12.5px;color:var(--muted)}
+.rekap td.c,.rekap th.c{text-align:center;font-family:var(--mono);padding:4px}.rekap td.c button{min-width:46px;border:1px solid var(--line);border-radius:6px;background:none;padding:5px 4px;font:600 13px var(--mono);cursor:pointer}.rekap .kumpul{border-color:var(--warn)!important;color:var(--warn)}.rekap .dinilai{background:var(--soft)!important;color:var(--ok)}.rekap th:first-child,.rekap td:first-child{position:sticky;left:0;background:var(--surface);min-width:170px}
+/* bengkel */
+.bk{height:100dvh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}.bar{display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}.bar .j{min-width:0;flex:1}.bar .j b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .j span{font:12px var(--mono);color:var(--muted)}
+.mode{display:flex;border:1px solid var(--aksi);border-radius:var(--rs);overflow:hidden}.mode button{border:0;background:none;padding:8px 18px;font-weight:700;cursor:pointer}.mode button[aria-pressed=true]{background:var(--aksi);color:var(--aksi-t)}
+.kon{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}.kon i{width:10px;height:10px;border-radius:50%;background:var(--red)}.kon.w i{background:#e39a13}.kon.o i{background:#23b866}
+.ruang{display:grid;grid-template-columns:172px minmax(0,1fr) 330px;min-height:0}.ruang.uji{grid-template-columns:minmax(0,1fr) 330px}
+.pal{background:var(--surface);border-right:1px solid var(--line);overflow:auto;padding:10px}.pal h3,.sisi h3{font-size:12.5px;color:var(--muted);margin:12px 2px 6px}.pal h3:first-child,.sisi h3:first-child{margin-top:0}.pal button{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:6px;width:100%;border:1px solid transparent;background:none;border-radius:var(--rs);padding:4px;text-align:left;font-size:13px;font-weight:600;cursor:pointer}.pal button:hover{border-color:var(--line);background:var(--soft)}.pal button[aria-pressed=true]{border-color:var(--aksi);background:var(--soft)}.pal svg{background:#f3f1e4;border-radius:6px;width:46px;height:34px}
+.kan{position:relative;min-width:0;min-height:0;background:#efede0}.kan>svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.alat{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}.alat .t{background:#fff;color:#10203a;border-color:#cfd3da}
+.pesan{position:absolute;left:10px;bottom:10px;right:10px;pointer-events:none;display:flex}.pesan span{background:#10203a;color:#fff;border-radius:var(--rs);padding:7px 12px;font-size:13.5px}
+.sisi{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:14px;min-height:0}.sisi p{margin:0 0 10px}.sisi table td,.sisi table th{padding:5px 6px;font-size:13px}.sisi td.n{font-family:var(--mono);text-align:center}.sisi th.n{text-align:center}
+.prk{list-style:none;padding:0;margin:0 0 12px}.prk li{padding:6px 0 6px 24px;position:relative;font-size:14px;border-top:1px solid var(--line)}.prk li:first-child{border:0}.prk li::before{position:absolute;left:2px;font:700 14px var(--mono);content:'!';color:var(--red)}.prk li.ok::before{content:'✓';color:var(--ok)}.prk li.w::before{color:var(--warn)}
+tr.jalan td{background:var(--soft)}tr.salah td{color:var(--red);font-weight:700}tr.benar td:last-child{color:var(--ok);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 32px));max-height:90vh;overflow:auto}dialog::backdrop{background:#081a3caa}dialog .ak{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}dialog h2{margin:0 0 8px}
+.rin{display:grid;grid-template-columns:1fr 76px;gap:6px 10px;align-items:center;font-size:14px}.rin input{padding:6px 8px;text-align:right;font-family:var(--mono)}
+.contoh{background:#ffd84d;color:#10203a;font-weight:600;font-size:13.5px;padding:7px 18px}
+@media(max-width:980px){.bk{height:auto;min-height:100dvh;overflow:visible}.ruang,.ruang.uji{grid-template-columns:1fr;grid-template-rows:auto}.pal{border:0;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px}.pal h3{display:none}.pal button{width:auto;min-width:118px}.kan{height:62vh}.sisi{border:0;border-top:1px solid var(--line)}.soal{grid-template-columns:auto 1fr auto;gap:10px}.soal .h{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.rk{display:flex;flex-wrap:wrap;gap:6px}.rk button{border:1px solid var(--line);border-radius:6px;background:none;padding:5px 9px;font-size:13.5px;cursor:pointer;text-align:left}.rk button:hover{border-color:var(--aksi)}.rk .draf{color:var(--muted)}
+.soal .buka{border:0;background:none;text-align:left;cursor:pointer;padding:0;grid-column:1/2}dialog .soal{grid-template-columns:1fr 0 auto auto;cursor:default}dialog .soal:hover{background:none}
+#jd{border-color:transparent;padding:3px 7px;margin-left:-8px;font-weight:700;max-width:420px}#jd:hover,#jd:focus{border-color:var(--line)}
+.prk.cr{counter-reset:n}.prk.cr li{counter-increment:n}.prk.cr li::before{content:counter(n);color:var(--muted)}
+#jd{display:block;width:100%}.bar .j span{display:inline}
+a{color:var(--aksi);font-weight:600}
+@keyframes pt{to{transform:rotate(360deg)}}.pt{animation:pt .6s linear infinite}</style></head><body><div id="app"></div>
+<script>
+// ===================== ISI BAGIAN INI SAJA =====================
+const SETELAN = {
+  SUPABASE_URL: '',   // contoh: https://abcdefgh.supabase.co
+  SUPABASE_KEY: '',   // kunci "anon" atau "publishable". JANGAN kunci service_role / secret.
+  JEMBATAN: 'ws://127.0.0.1:18800'
+};
+// ===============================================================
+</script>
+<script>
+// ===== INTI: komponen, jaringan listrik, pemeriksaan (tanpa DOM, bisa diuji di Node) =====
+const IN=Array.from({length:12},(_,i)=>'0.'+String(i).padStart(2,'0')), OUTP=Array.from({length:8},(_,i)=>'100.0'+i);
+const GRUP=[[0],[1],[2,3],[4,5,6,7]];                 // pembagian COM output CP1E/CP2E 20 titik
+const PLCPIN=(()=>{const p={},kn=[];['COM',...IN].forEach((n,i)=>p[n]=[-110,-180+i*30,-1,0]);
+  GRUP.forEach((g,i)=>{kn.push('COM'+i);g.forEach(o=>kn.push(OUTP[o]))}); kn.forEach((n,i)=>p[n]=[110,-170+i*30,1,0]); return p})();
+const D2={a:[-30,0,-1,0],b:[30,0,1,0]},K2=[-30,-26,60,36],B2=[-30,-16,60,32];
+const SN={p:[-20,-30,0,-1],n:[-20,30,0,1],o:[40,0,1,0]},KS=[-32,-20,64,40];
+const RD={a0a:[80,-40,1,0],a0b:[80,-20,1,0],a1a:[80,20,1,0],a1b:[80,40,1,0]};
+const saklar=(nama,awal,x={})=>({nama,awal,pin:D2,kotak:K2,saklar:1,pas:[['a','b']],...x}),lampu=(nama,warna)=>({nama,awal:'L',pin:D2,kotak:B2,koil:[['a','b']],pas:[['a','b']],warna}),sensor=(nama,awal,tipe)=>({nama,awal,pin:SN,kotak:KS,sensor:tipe,kunci:1,pas:[['p','n'],['o']],lb:118,jk:{p:'+',o:'OUT',n:'-'}});
+const JENIS={plc:{nama:'PLC CP2E',awal:'PLC',pin:PLCPIN,kotak:[-100,-200,200,410]},
+ v24:{nama:'+24 V',awal:'',pin:{a:[0,10,0,1]},kotak:[-16,-22,32,32]}, v0:{nama:'0 V',awal:'',pin:{a:[0,-10,0,-1]},kotak:[-16,-10,32,32]},
+ pbno:saklar('Push button NO','PB'), pbnc:saklar('Push button NC','PB',{nc:1}), sel:saklar('Selector','SS',{kunci:1}), es:saklar('Emergency (NC)','ES',{nc:1,kunci:1}),
+ lsno:saklar('Limit switch NO','LS'), lsnc:saklar('Limit switch NC','LS',{nc:1}),
+ ind:sensor('Sensor induktif PNP','IN','pnp'), kap:sensor('Sensor kapasitif PNP','KP','pnp'), ir:sensor('Sensor infrared PNP','IR','pnp'), npn:sensor('Sensor proximity NPN','PX','npn'),
+ lh:lampu('Lampu hijau','#1fae57'), lm:lampu('Lampu merah','#e5262f'), lk:lampu('Lampu kuning','#f2b705'), lb:lampu('Lampu biru','#2f7df0'), lp:lampu('Lampu putih','#f3f5f8'),
+ bz:{nama:'Buzzer',awal:'BZ',pin:D2,kotak:B2,koil:[['a','b']],pas:[['a','b']]}, mt:{nama:'Motor DC 24 V',awal:'M',pin:D2,kotak:B2,koil:[['a','b']],pas:[['a','b']]},
+ rl:{nama:'Relay 24 V',awal:'K',pin:{a:[-50,-20,-1,0],b:[-50,20,-1,0],c:[50,-20,1,0],no:[50,0,1,0],nc:[50,20,1,0]},kotak:[-42,-34,84,68],koil:[['a','b']],pas:[['a','b']],lb:190,jk:{a:'A1',b:'A2',c:'COM',no:'NO',nc:'NC'}},
+ s1:{nama:'Silinder 1 solenoid',awal:'SIL',pin:{a:[-80,-20,-1,0],b:[-80,20,-1,0],...RD},kotak:[-72,-54,144,108],koil:[['a','b']],pas:[['a','b'],['a0a','a0b'],['a1a','a1b']],sil:1,lb:250,jk:{a:'Y+',b:'Y-',a0a:'a0',a0b:'a0',a1a:'a1',a1b:'a1'}},
+ s2:{nama:'Silinder 2 solenoid',awal:'SIL',pin:{a:[-80,-40,-1,0],b:[-80,-20,-1,0],c:[-80,20,-1,0],d:[-80,40,-1,0],...RD},kotak:[-72,-54,144,108],koil:[['a','b'],['c','d']],pas:[['a','b'],['c','d'],['a0a','a0b'],['a1a','a1b']],sil:2,lb:320,jk:{a:'Y1+',b:'Y1-',c:'Y2+',d:'Y2-',a0a:'a0',a0b:'a0',a1a:'a1',a1b:'a1'}},
+ titik:{nama:'Titik sambung',awal:'',pin:{a:[0,0,0,0]},kotak:[-6,-6,12,12]}};
+const putar=(x,y,r)=>r==1?[-y,x]:r==2?[-x,-y]:r==3?[y,-x]:[x,y];
+const pinPos=(k,p)=>{const q=JENIS[k.j].pin[p],[x,y]=putar(q[0],q[1],k.r||0),[dx,dy]=putar(q[2],q[3],k.r||0);return{x:k.x+x,y:k.y+y,dx,dy}};
+class Gabung{constructor(){this.p={}}c(a){let r=a;while(this.p[r]!==undefined)r=this.p[r];while(this.p[a]!==undefined){const n=this.p[a];this.p[a]=r;a=n}return r}g(a,b){a=this.c(a);b=this.c(b);if(a!==b)this.p[a]=b}}
+// jaringan dari kabel saja
+function jaring(R){const u=new Gabung();for(const w of R.w)u.g(w.a,w.b);for(const k of R.k){if(k.j=='v24')u.g(k.id+':a','P');if(k.j=='v0')u.g(k.id+':a','N')}return u}
+// kondisi listrik. tekan={id:true}, q=bit output PLC, S={rl:{id:bool},pos:{id:0..1}} keadaan relay dan silinder
+function hitung(R,tekan,q,S={}){
+  let rl={...(S.rl||{})},sn={},r;const pos=S.pos||{};
+  for(let n=0;n<14;n++){const u=jaring(R);
+    for(const k of R.k){const J=JENIS[k.j],i=k.id;if(J.saklar&&(!!tekan[i])!==!!J.nc)u.g(i+':a',i+':b');
+      if(k.j=='rl')u.g(i+':c',i+(rl[i]?':no':':nc'));if(sn[i])u.g(i+':o',i+(J.sensor=='npn'?':n':':p'));
+      if(J.sil){const p=pos[i]||0;if(p<=.02)u.g(i+':a0a',i+':a0b');if(p>=.98)u.g(i+':a1a',i+':a1b')}
+      if(k.j=='plc')GRUP.forEach((g,z)=>g.forEach(o=>{if(q>>o&1)u.g(i+':'+OUTP[o],i+':COM'+z)}))}
+    const P=u.c('P'),N=u.c('N');r={short:P===N,i:0,on:{},on2:{},rl,siap:{}};if(r.short)return r;
+    const v=a=>{const c=u.c(a);return c===P?24:c===N?0:null},beda=(a,b)=>{a=v(a);b=v(b);return a!==null&&b!==null&&a!==b};
+    const rl2={},sn2={};
+    for(const k of R.k){const J=JENIS[k.j],i=k.id;if(k.j=='plc')IN.forEach((n,b)=>{if(beda(i+':'+n,i+':COM'))r.i|=1<<b});
+      if(J.koil){if(beda(i+':'+J.koil[0][0],i+':'+J.koil[0][1]))r.on[i]=true;if(J.koil[1]&&beda(i+':'+J.koil[1][0],i+':'+J.koil[1][1]))r.on2[i]=true}
+      if(k.j=='rl')rl2[i]=!!r.on[i];if(J.sensor&&v(i+':p')===24&&v(i+':n')===0){r.siap[i]=true;if(tekan[i])sn2[i]=true}}
+    const sama=JSON.stringify([rl2,sn2])===JSON.stringify([Object.fromEntries(Object.keys(rl2).map(i=>[i,!!rl[i]])),sn]);rl=rl2;sn=sn2;r.rl=rl;r.sn=sn;if(sama)break}
+  return r}
+// tabel I/O yang terbaca dari kabel
+function petaIO(R){const a=hitung(R,{},0),I=[],O=[];if(a.short)return{I,O};
+  for(const k of R.k)if(JENIS[k.j].saklar||JENIS[k.j].sensor){const x=hitung(R,{[k.id]:true},0).i^a.i;IN.forEach((n,b)=>{if(x>>b&1)I.push([n,k.n+(JENIS[k.j].nc?' (NC)':'')])})}
+  for(const k of R.k)if(JENIS[k.j].sil)[['a0',0],['a1',1]].forEach(([n,p])=>{const z=v=>hitung(R,{},0,{pos:{[k.id]:v}}).i,x=z(p)^z(.5);IN.forEach((m,b)=>{if(x>>b&1)I.push([m,k.n+' '+n])})});
+  OUTP.forEach((n,o)=>{const b=hitung(R,{},1<<o);if(b.short)return;for(const k of R.k){if(b.on[k.id]&&!a.on[k.id])O.push([n,k.n+(JENIS[k.j].koil[1]?' Y1':'')]);if(b.on2[k.id]&&!a.on2[k.id])O.push([n,k.n+' Y2'])}});
+  const u=(x,y)=>x[0].localeCompare(y[0]);return{I:I.sort(u),O:O.sort(u)}}
+// daftar temuan: {t:'w'|'x', s:teks}
+function periksa(R){
+  const H=[],x=(t,s)=>H.push({t,s}),plc=R.k.find(k=>k.j=='plc'); if(!plc){x('x','PLC belum ada di rangkaian.');return H}
+  const u=jaring(R),pk=new Set(R.w.flatMap(w=>[w.a,w.b])),kena=(a,b)=>u.c(a)===u.c(b);if(!R.w.length)return H;
+  if(kena('P','N')){x('x','Hubung singkat: +24 V tersambung langsung ke 0 V.');return H}
+  if(hitung(R,{},0).short)x('x','Hubung singkat +24 V ke 0 V waktu semua tombol dilepas.');
+  else{for(const k of R.k)if((JENIS[k.j].saklar||JENIS[k.j].sensor)&&hitung(R,{[k.id]:true},0).short)x('x',`${k.n} aktif bikin hubung singkat +24 V ke 0 V.`);
+    OUTP.forEach((n,o)=>{if(hitung(R,{},1<<o).short)x('x',`Output ${n} ON bikin hubung singkat. Harus ada beban di antara output dan catu daya.`)})}
+  for(const k of R.k){const J=JENIS[k.j];if(!J.pas)continue;const nol=J.pas.flat().every(p=>!pk.has(k.id+':'+p));if(nol){x('w',`${k.n} belum tersambung.`);continue}
+    J.pas.forEach(g=>{const n=g.filter(p=>!pk.has(k.id+':'+p)),nm=p=>J.jk?' '+J.jk[p]:'';if(J.sensor){n.forEach(p=>x(p=='o'?'w':'x',`${k.n}: kaki ${J.jk[p]} belum tersambung.`))}
+      else if(n.length&&(n.length<g.length||g===J.pas[0]))x('w',`${k.n}: kaki${J.jk?n.map(nm).join(' dan'):''} belum tersambung.`);else if(!n.length&&kena(k.id+':'+g[0],k.id+':'+g[1]))x('x',`${k.n}: dua kaki${J.jk?nm(g[0])+' dan'+nm(g[1]):'nya'} tersambung ke titik yang sama.`)})
+    if(J.sensor&&pk.has(k.id+':p')&&pk.has(k.id+':n')&&kena(k.id+':p','N')&&kena(k.id+':n','P'))x('x',`${k.n}: kabel + dan - terbalik.`)}
+  const com=u.c(plc.id+':COM'),pi=IN.some(n=>pk.has(plc.id+':'+n));if(pi&&com!==u.c('P')&&com!==u.c('N'))x('x','COM input belum tersambung ke 0 V (atau +24 V untuk sensor NPN).');
+  GRUP.forEach((g,i)=>{const d=g.filter(o=>pk.has(plc.id+':'+OUTP[o]));if(d.length&&!pk.has(plc.id+':COM'+i))x('x',`COM untuk ${d.map(o=>OUTP[o]).join(', ')} belum tersambung.`)});
+  return H}
+// bersihkan data dari server supaya yang ditampilkan selalu wajar
+function rapikan(d){const R={judul:String(d&&d.judul||'').slice(0,60),k:[],w:[]},id=new Set();const A=v=>Number.isFinite(+v)?Math.max(-4000,Math.min(4000,Math.round(+v/10)*10)):0;
+  for(const k of (d&&Array.isArray(d.k)?d.k:[]).slice(0,120)){if(!k||!Object.hasOwn(JENIS,k.j)||!/^k\d{1,6}$/.test(k.id)||id.has(k.id)||(k.j=='plc'&&R.k.some(z=>z.j=='plc')))continue;id.add(k.id);R.k.push({id:k.id,j:k.j,x:A(k.x),y:A(k.y),r:[0,1,2,3].includes(k.r)?k.r:0,n:String(k.n??'').slice(0,12)})}
+  const ada=p=>{const [a,b]=String(p).split(':'),k=R.k.find(z=>z.id==a);return k&&Object.hasOwn(JENIS[k.j].pin,b)};
+  for(const w of (d&&Array.isArray(d.w)?d.w:[]).slice(0,300))if(w&&ada(w.a)&&ada(w.b)&&w.a!==w.b)R.w.push({a:w.a,b:w.b,t:(Array.isArray(w.t)?w.t:[]).slice(0,30).map(p=>[A(p&&p[0]),A(p&&p[1])])});
+  if(!R.k.some(k=>k.j=='plc')){let n=1;while(id.has('k'+n))n++;R.k.unshift({id:'k'+n,j:'plc',x:0,y:0,r:0,n:'PLC'})}return R}
+const kosong=(judul='')=>({judul,k:[{id:'k1',j:'plc',x:0,y:0,r:0,n:'PLC'}],w:[]});
+// rangkaian contoh: start stop motor, sensor, relay, silinder
+function contohRangkaian(){const R=kosong('Contoh: conveyor dan silinder');let n=2;const T=(j,x,y,nm='',r=0)=>{const k={id:'k'+n++,j,x,y,r,n:nm};R.k.push(k);return k.id},W=(a,b,t=[])=>R.w.push({a,b,t});
+  const Y=p=>pinPos(R.k[0],p).y,c=T('v0',-150,-160);W('k1:COM',c+':a',[[-150,-180]]);
+  const a=T('pbno',-290,-150,'PB1'),b=T('pbnc',-290,-80,'PB2'),v=T('v24',-370,-190);W(v+':a',a+':a',[[-370,-150]]);W(v+':a',b+':a',[[-370,-80]]);W(a+':b','k1:0.00');W(b+':b','k1:0.01',[[-230,-80],[-230,-120]]);
+  const s=T('ir',-310,20,'IR1'),v2=T('v24',-330,-30),g2=T('v0',-330,70);W(v2+':a',s+':p');W(s+':n',g2+':a');W(s+':o','k1:0.02',[[-210,20],[-210,-90]]);
+  const m=T('mt',260,-140,'M1'),l=T('lh',260,-80,'L1'),z=T('s1',340,40,'SIL1'),g=T('v0',460,-40);
+  W('k1:100.00',m+':a');W('k1:100.01',l+':a');W('k1:100.02',z+':a',[[200,-20],[200,20]]);W(m+':b',g+':a',[[460,-140]]);W(l+':b',g+':a',[[460,-80]]);
+  const g3=T('v0',220,90);W(z+':b',g3+':a',[[220,60]]);
+  [['COM0',-170],['COM1',-110],['COM2',-50]].forEach(([p,y])=>{const q=T('v24',150,y,'',1);W('k1:'+p,q+':a')});
+  const q=T('v24',480,0);W(q+':a',z+':a1a',[[480,60]]);W(z+':a1b','k1:0.03',[[440,80],[440,260],[-190,260],[-190,-60]]);return R}
+// ===== PENYIMPANAN: Supabase kalau sudah diisi, kalau belum pakai mode contoh di browser ini =====
+const CONTOH=!SETELAN.SUPABASE_URL;
+let SESI=null; const simp={g(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},s(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function api(fn,a={}){
+  if(SESI&&fn!='lab_masuk')a={p_token:SESI.token,...a};
+  if(CONTOH)return palsu(fn,a);
+  let r;try{r=await fetch(SETELAN.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SETELAN.SUPABASE_KEY},body:JSON.stringify(a)})}catch(e){throw Error('Internet putus. Cek jaringan, lalu coba lagi.')}
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const m=d&&d.message||'';if(/SESI_HABIS/.test(m)){SESI=null;simp.s('sesi',null);tampil();throw Error('Sesi habis, masuk lagi ya.')}throw Error(/KHUSUS_GURU/.test(m)?'Halaman ini khusus guru.':'Server menolak: '+(m||r.status))}
+  if(d&&d.galat)throw Error(d.galat);return d}
+const PALSU={akun:[{id:'g',username:'guru',sandi:'guru',nama:'Guru Contoh',kelas:'',peran:'guru'},{id:'a',username:'ani',sandi:'ani',nama:'Ani (contoh)',kelas:'XI Mekatronika 1',peran:'siswa'},{id:'b',username:'budi',sandi:'budi',nama:'Budi (contoh)',kelas:'XI Mekatronika 1',peran:'siswa'}],kerja:{}};
+async function palsu(fn,a){
+  const D=PALSU,me=D.akun.find(x=>x.id===a.p_token),K=(u,s)=>D.kerja[u+'|'+s],no=m=>{throw Error(m)},kini=()=>new Date().toISOString();
+  if(!D.siap){D.siap=1;for(const u of['a','b'])D.kerja[u+'|r1']={akun:u,soal:'r1',rangkaian:contohRangkaian(),uji:null,status:u=='a'?'kumpul':'draf',diubah:kini(),dikumpulkan:kini()}}
+  switch(fn){
+   case'lab_masuk':{const u=D.akun.find(x=>x.username==a.p_user.trim().toLowerCase()&&x.sandi==a.p_sandi);return u?{token:u.id,...u}:no('Username atau sandi salah.')}
+   case'lab_keluar':return null; case'lab_ganti_sandi':if(me.sandi!=a.p_lama)no('Sandi lama salah.');me.sandi=a.p_baru;return{ok:1};
+   case'lab_daftar':return Object.values(D.kerja).filter(k=>k.akun==me.id).map(k=>({...k,judul:k.rangkaian.judul}));
+   case'lab_buka':return structuredClone(K(a.p_akun||me.id,a.p_soal)||null);
+   case'lab_simpan':{const k=K(me.id,a.p_soal);if(k&&k.status!='draf')no('Sudah dikumpulkan. Tarik dulu kalau mau mengubah.');D.kerja[me.id+'|'+a.p_soal]={...k,akun:me.id,soal:a.p_soal,status:'draf',rangkaian:structuredClone(a.p_rangkaian),uji:structuredClone(a.p_uji),diubah:kini()};return{ok:1}}
+   case'lab_kumpul':{const k=K(me.id,a.p_soal);if(!k)no('Belum ada rangkaian.');k.status='kumpul';k.dikumpulkan=kini();if(a.p_file_nama){k.file_nama=a.p_file_nama;k.file_isi=a.p_file_isi}return{ok:1}}
+   case'lab_hapus_rangkaian':if(K(me.id,a.p_soal)?.status!='draf')no('Yang sudah dikumpulkan tidak bisa dihapus.');delete D.kerja[me.id+'|'+a.p_soal];return{ok:1};
+   case'lab_tarik':K(me.id,a.p_soal).status='draf';return{ok:1};
+   case'lab_rekap':return{siswa:D.akun.filter(x=>x.peran=='siswa'),kerja:Object.values(D.kerja).map(k=>({...k,judul:k.rangkaian.judul,diuji:!!k.uji,file:k.file_nama}))};
+   case'lab_nilai':{const k=K(a.p_akun,a.p_soal);if(!k||k.status=='draf')no('Belum dikumpulkan siswa.');k.status=a.p_kembalikan?'draf':'dinilai';k.nilai=a.p_kembalikan?null:a.p_nilai;k.catatan=a.p_catatan;return{ok:1}}
+   case'lab_file':{const k=K(a.p_akun,a.p_soal);return{nama:k.file_nama,isi:k.file_isi}}
+   case'lab_tambah_siswa':{const lewat=[];let m=0;a.p_data.forEach(d=>D.akun.some(x=>x.username==d.username)?lewat.push(d.nama):(m++,D.akun.push({id:'s'+Date.now()+m,peran:'siswa',...d})));return{masuk:m,lewat}}
+   case'lab_reset_sandi':D.akun.find(x=>x.id==a.p_akun).sandi=a.p_baru;return{ok:1};
+   case'lab_hapus_siswa':D.akun=D.akun.filter(x=>x.id!=a.p_akun);for(const k in D.kerja)if(D.kerja[k].akun==a.p_akun)delete D.kerja[k];return{ok:1}}}
+// ===== JEMBATAN KE CX-SIMULATOR (di komputer ini) =====
+const PLC={ws:null,st:'mati',q:0,ikirim:-1,cb:null,akhir:0,
+  mulai(cb){this.cb=cb;this.hidup=true;this.sambung()},berhenti(){this.hidup=false;this.cb=null;clearTimeout(this.tm);if(this.ws){const w=this.ws;this.ws=null;try{w.close()}catch(e){}}this.st='mati';this.ikirim=-1},
+  sambung(){if(!this.hidup)return;let w;try{w=new WebSocket(SETELAN.JEMBATAN)}catch(e){this.ulang();return}this.ws=w;
+    w.onopen=()=>{if(this.ws!==w)return;this.st='node';this.ikirim=-1;this.cb&&this.cb()};
+    w.onmessage=e=>{if(this.ws!==w)return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.ok){this.st='on';this.q=d.q&255;this.akhir=Date.now()}else{this.st='node';this.sebab=d.sebab}this.cb&&this.cb()};
+    w.onclose=()=>{if(this.ws===w){this.ws=null;this.st='mati';this.cb&&this.cb();this.ulang()}};w.onerror=()=>{}},
+  ulang(){clearTimeout(this.tm);if(this.hidup)this.tm=setTimeout(()=>this.sambung(),2500)},
+  kirim(i){if(i===this.ikirim||!this.ws||this.ws.readyState!==1)return;this.ikirim=i;this.ws.send(JSON.stringify({i}))}};
+// ===== GAMBAR SKEMA (editor) =====
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MR='#7c1d1d',TX=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-family="var(--mono)" font-size="9" fill="#23262c" text-anchor="middle" ${o}>${esc(t)}</text>`;
+function simbol(j){const s=`stroke="${MR}" stroke-width="1.6" fill="none" stroke-linecap="round"`,kaki=`<path ${s} d="M-30 0H-13M13 0H30"/>`,ber=`<circle cx="-11" cy="0" r="2.4" ${s}/><circle cx="11" cy="0" r="2.4" ${s}/>`;
+  switch(j){
+   case'v24':return`<path ${s} d="M0 10V-4M-7 2L0 -6L7 2"/>`+TX(0,-11,'+24V','font-weight="700"');
+   case'v0':return`<path ${s} d="M0 -10V2M-10 2H10M-6.5 6H6.5M-3 10H3"/>`+TX(0,20,'0V','font-weight="700"');
+   case'pbno':return kaki+ber+`<path ${s} d="M-13 -7H13M0 -7V-15M-6 -15H6"/>`;
+   case'pbnc':return kaki+ber+`<path ${s} d="M-13 3.6H13M0 3.6V-13M-6 -13H6"/>`;
+   case'sel':return kaki+ber+`<path ${s} d="M-9 -1L9 -10M0 -6V-15M-6 -15H2V-19"/>`;
+   case'es':return kaki+ber+`<path ${s} d="M-13 3.6H13M0 3.6V-12M-9 -12a9 6 0 0 1 18 0z" /><path d="M-9 -12a9 6 0 0 1 18 0z" fill="#d61f2b"/>`;
+   case'lm':case'lk':case'lh':case'lb':case'lp':return`<path ${s} d="M-30 0H-11M11 0H30"/><circle r="11" fill="${JENIS[j].warna}44" stroke="${MR}" stroke-width="1.6"/><path ${s} d="M-7.7 -7.7L7.7 7.7M7.7 -7.7L-7.7 7.7"/>`;
+   case'bz':return`<path ${s} d="M-30 0H-9M9 0H30M-9 -9V9M-9 -9a18 9 0 0 1 18 9a18 9 0 0 1 -18 9"/>`;
+   case'mt':return`<path ${s} d="M-30 0H-12M12 0H30"/><circle r="12" ${s}/>`+TX(0,4,'M','font-size="12" font-weight="700" style="font-size:12px"');
+   case'lsno':return kaki+ber+`<path ${s} d="M-9 -1L10 -9M2 -5.5l5 5.5l2.5 -8"/>`;
+   case'lsnc':return kaki+ber+`<path ${s} d="M-9 1L11 3.5M2 2.3l4 6l4 -5.4"/>`;
+   case'ind':case'kap':case'ir':case'npn':return`<path ${s} d="M-20 -30V-20M-20 30V20M32 0H40"/><rect x="-32" y="-20" width="64" height="40" fill="#fbf8c6" stroke="${MR}" stroke-width="1.6"/>`+TX(-20,-10,'+')+TX(-20,17,'-')+TX(22,3,'OUT','style="font-size:7px"')+TX(-6,3,{ind:'IND',kap:'KAP',ir:'IR',npn:'PROX'}[j],'font-weight="700"')+TX(6,14,j=='npn'?'NPN':'PNP','style="font-size:7px"');
+   case'rl':return`<path ${s} d="M-50 -20H-26V-9M-50 20H-26V9M50 -20H4V-8M50 0H22M50 20H22"/><rect x="-36" y="-9" width="20" height="18" fill="#fbf8c6" stroke="${MR}" stroke-width="1.6"/><path ${s} d="M4 -8L17 16M22 0H15M22 20H15"/><path d="M-16 0H8" stroke="${MR}" stroke-dasharray="3 2"/><rect x="-42" y="-30" width="84" height="60" ${s} stroke-dasharray="4 3" style="stroke-width:.9"/>`+TX(-37,-23,'A1','style="font-size:7px"')+TX(-37,28,'A2','style="font-size:7px"')+TX(34,-23,'C','style="font-size:7px"')+TX(34,-3,'NO','style="font-size:7px"')+TX(34,28,'NC','style="font-size:7px"');
+   case's1':case's2':{const d=j=='s2',y=d?[[-40,'Y1+'],[-20,'Y1-'],[20,'Y2+'],[40,'Y2-']]:[[-20,'Y+'],[20,'Y-']];return`<rect x="-70" y="-52" width="140" height="104" fill="#fbf8c6" stroke="${MR}" stroke-width="1.6"/><rect x="-34" y="-12" width="52" height="24" ${s}/><path ${s} d="M-18 -12V12M-18 0H34M34 -7V7"/>${d?'':`<path ${s} d="M-14 7l4 -5l4 5l4 -5l4 5l4 -5l4 5"/>`}`+y.map(([q,t])=>`<path ${s} d="M-80 ${q}H-70"/>`+TX(-67,q+3,t,'text-anchor="start" style="font-size:7px"').replace('text-anchor="middle" ','')).join('')+[[-40,'a0'],[-20,'a0'],[20,'a1'],[40,'a1']].map(([q,t])=>`<path ${s} d="M80 ${q}H70"/>`+TX(66,q+3,t,'text-anchor="end" style="font-size:7px"').replace('text-anchor="middle" ','')).join('')}
+   case'titik':return`<circle r="3.6" fill="#1d6b2f"/>`;
+   case'plc':{let o=`<rect x="-90" y="-190" width="180" height="400" fill="#fbf8c6" stroke="${MR}" stroke-width="2"/>`+TX(0,-6,'OMRON','font-weight="700" style="font-size:13px"')+TX(0,9,'CP2E','font-weight="700" style="font-size:13px"')+TX(0,24,'output relay');
+     for(const n in PLCPIN){const[x,y]=PLCPIN[n],l=x<0;o+=`<path ${s} d="M${x} ${y}H${l?-90:90}"/>`+TX(l?-84:84,y+3,n.startsWith('COM')?'COM':n,`text-anchor="${l?'start':'end'}"`).replace('text-anchor="middle" ','')}
+     return o}}
+  return''}
+const ikon=j=>`<svg viewBox="${JENIS[j].kotak[2]>70?'-84 -60 168 120':JENIS[j].sensor?'-42 -31 84 62':'-34 -25 68 50'}" aria-hidden="true">${j=='plc'?'<rect x="-14" y="-18" width="28" height="36" fill="#fbf8c6" stroke="#7c1d1d" stroke-width="1.6"/>':simbol(j)}</svg>`;
+function komponen(k,o={}){const J=JENIS[k.j],b=J.kotak,r=(k.r||0)*90;let pn='';for(const p in J.pin){const q=pinPos(k,p);pn+=`<circle class="pin" data-pin="${k.id}:${p}" cx="${q.x}" cy="${q.y}" r="9" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${k.j=='titik'?0:2.6}" fill="#7c1d1d" pointer-events="none"/>`}
+  const lb=J.awal&&k.j!='plc'?((k.r||0)%2?[24,3,'start']:[0,b[1]+b[3]+9,'middle']):null;
+  return`<g data-k="${k.id}"><g transform="translate(${k.x} ${k.y}) rotate(${r})"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="transparent" ${o.pilih?'stroke="#1b62d6" stroke-dasharray="4 3" stroke-width="1.4"':''}/>${simbol(k.j)}</g>${lb?`<text x="${k.x+lb[0]}" y="${k.y+lb[1]}" font-family="var(--mono)" font-size="10" font-weight="700" fill="#123a86" text-anchor="${lb[2]}">${esc(k.n)}</text>`:''}${pn}</g>`}
+// jalur kabel siku
+function jalur(R,w,ujung){const T=p=>{const[a,b]=p.split(':');return pinPos(R.k.find(k=>k.id==a),b)};const A=T(w.a),B=ujung||T(w.b),pt=[[A.x,A.y]];
+  if(A.dx||A.dy)pt.push([A.x+A.dx*10,A.y+A.dy*10]);let mid=(w.t||[]).map(p=>[p[0],p[1]]);const akh=(B.dx||B.dy)?[[B.x+B.dx*10,B.y+B.dy*10],[B.x,B.y]]:[[B.x,B.y]];
+  const semua=[...mid,...akh];let hor=A.dx?true:A.dy?false:null;
+  if(!mid.length&&!ujung&&A.dx&&B.dx){const p=pt[pt.length-1],q=akh[0];if((q[0]-p[0])*A.dx<0||(p[0]-q[0])*B.dx<0){const m=Math.round((p[1]+q[1])/20)*10;pt.push([p[0],m],[q[0],m])}else{const m=Math.round((p[0]+q[0])/20)*10;pt.push([m,p[1]],[m,q[1]])}pt.push(...akh);return ringkas(pt)}
+  for(const q of semua){const p=pt[pt.length-1];if(p[0]!==q[0]&&p[1]!==q[1]){pt.push(hor===false?[p[0],q[1]]:[q[0],p[1]]);hor=hor===false}const z=pt[pt.length-1];if(z[0]!==q[0])hor=true;else if(z[1]!==q[1])hor=false;pt.push(q)}
+  return ringkas(pt)}
+function ringkas(p){const o=[];for(const q of p){const a=o[o.length-1],b=o[o.length-2];if(a&&a[0]==q[0]&&a[1]==q[1])continue;if(a&&b&&((a[0]==b[0]&&q[0]==a[0]&&(q[1]-a[1])*(a[1]-b[1])>0)||(a[1]==b[1]&&q[1]==a[1]&&(q[0]-a[0])*(a[0]-b[0])>0)))o.pop();o.push(q)}return o}
+const dPath=p=>p.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('');
+function skema(R,s={}){const u=jaring(R),P=u.c('P'),N=u.c('N');let o='';
+  R.w.forEach((w,i)=>{const c=u.c(w.a),z=c===P&&c===N?'#ff00c8':c===P?'#c4202a':c===N?'#1f56b8':'#1d6b2f',d=dPath(jalur(R,w));o+=`<g data-w="${i}">${s.w===i?`<path d="${d}" stroke="#7fb0ff" stroke-width="7" fill="none" stroke-linejoin="round"/>`:''}<path d="${d}" stroke="${z}" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="transparent" stroke-width="11" fill="none"/></g>`});
+  for(const k of R.k)o+=komponen(k,{pilih:s.k===k.id});return o}
+const batas=R=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;const t=(x,y)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)};for(const k of R.k){const q=JENIS[k.j].kotak;for(const[x,y]of[[q[0],q[1]],[q[0]+q[2],q[1]+q[3]]]){const[z,w]=putar(x,y,k.r||0);t(k.x+z,k.y+w)}}R.w.forEach(w=>jalur(R,w).forEach(p=>t(p[0],p[1])));return[a-30,b-30,c-a+60,d-b+60]};
+// ===== TRAINER: rangkaian yang sama, disusun rapi seperti panel lab =====
+function susunTrainer(R){
+  const u=jaring(R),plc=R.k.find(k=>k.j=='plc'),alat=R.k.filter(k=>JENIS[k.j].pas);
+  const jk={},urut=['COM',...IN],out=[];GRUP.forEach((g,i)=>{out.push('COM'+i);g.forEach(o=>out.push(OUTP[o]))});
+  // alat diurutkan menurut alamat yang tersambung supaya kabel tidak saling silang
+  const ke=(k,L)=>{if(plc)for(let i=0;i<L.length;i++)for(const p in JENIS[k.j].pin)if(u.c(k.id+':'+p)===u.c(plc.id+':'+L[i]))return i;return 99},masukan=k=>JENIS[k.j].saklar||JENIS[k.j].sensor;
+  const S=(l,L)=>l.map(k=>[k,ke(k,L)]).sort((a,b)=>a[1]-b[1]||a[0].n.localeCompare(b[0].n)).map(a=>a[0]),ki=S(alat.filter(masukan),IN),ka=S(alat.filter(k=>!masukan(k)),OUTP),lb=k=>JENIS[k.j].lb||104,tot=l=>l.reduce((a,k)=>a+lb(k),0);
+  const W=Math.max(1400,tot(ki)+tot(ka)+110),yA=290,px=230,pw=W-px-30;
+  const js=(pw-66)/(urut.length+out.length);let x=px+24+js/2;urut.forEach(n=>{jk[plc.id+':'+n]=[x,yA];x+=js});x+=18;out.forEach(n=>{jk[plc.id+':'+n]=[x,yA];x+=js});
+  const vj=[[62,yA],[98,yA]],nj=[[146,yA],[182,yA]];
+  // simpul: kumpulan jack per jaringan
+  const pos=[];let a=30;ki.forEach(k=>{pos.push([k,a,lb(k)]);a+=lb(k)});a=W-34-tot(ka);ka.forEach(k=>{pos.push([k,a,lb(k)]);a+=lb(k)});
+  const pk=new Set(R.w.flatMap(w=>[w.a,w.b]));
+  return{W,yA,px,pw,jk,vj,nj,pos,pk,u,plc}}
+function trainer(R,L){ // L: {hit,q,tekan,trip}
+  const T=susunTrainer(R),{W,yA,px,pw,jk,pos,u,plc,pk}=T,cP=u.c('P'),cN=u.c('N');
+  // lajur kabel: satu lajur per jaringan
+  const nets={};for(const id of pk){const k=R.k.find(z=>id.startsWith(z.id+':'));if(!k||['v24','v0','titik'].includes(k.j))continue;(nets[u.c(id)]=nets[u.c(id)]||[]).push(id)}
+  if(nets[cP])nets[cP].unshift('+');if(nets[cN])nets[cN].unshift('-');
+  const kunci=Object.keys(nets).filter(c=>nets[c].length>1),sin=kunci.filter(c=>c!==cP&&c!==cN);
+  const yB=yA+70+Math.max(4,kunci.length)*15+40,H=yB+210;
+  pos.forEach(([k,x,lb])=>{const p=JENIS[k.j].jk?Object.keys(JENIS[k.j].jk):['a','b'],n=p.length,g=n==2&&lb<=104?40:(lb-56)/(n-1);p.forEach((q,i)=>jk[k.id+':'+q]=[x+(n==2&&lb<=104?30:26)+i*g,yB])});jk['+']=T.vj[1];jk['-']=T.nj[1];
+  const rx=c=>Math.max(...nets[c].map(i=>jk[i][0]))-Math.min(...nets[c].map(i=>jk[i][0]));sin.sort((a,b)=>rx(a)-rx(b));
+  const tinggi={};let y=yA+44;[cP,...sin,cN].forEach(c=>{if(kunci.includes(c)){tinggi[c]=y;y+=15}});
+  let kab='',tusuk='';
+  for(const c of [cN,cP,...[...sin].reverse()]){if(!kunci.includes(c))continue;const w=c===cP?['#d3222c','#ff8a8f']:c===cN?['#1b4fb3','#86aef5']:nets[c].some(i=>/:0\.\d/.test(i))?['#e0a800','#ffe28a']:['#1c8f4a','#83dca6'],yl=tinggi[c],p=nets[c].map(i=>jk[i]).sort((a,b)=>a[0]-b[0]);
+    for(let i=0;i<p.length-1;i++){const[a,b]=[p[i],p[i+1]],r=Math.min(9,Math.abs(b[0]-a[0])/2),da=a[1]<yl?1:-1,db=b[1]<yl?1:-1,d=`M${a[0]} ${a[1]}V${yl-r*da}Q${a[0]} ${yl} ${a[0]+r} ${yl}H${b[0]-r}Q${b[0]} ${yl} ${b[0]} ${yl-r*db}V${b[1]}`;
+      kab+=`<path d="${d}" stroke="#0a1220" stroke-opacity=".35" stroke-width="8" fill="none" transform="translate(1.5 3)"/><path d="${d}" stroke="${w[0]}" stroke-width="5.6" fill="none"/><path d="${d}" stroke="${w[1]}" stroke-opacity=".7" stroke-width="1.4" fill="none" transform="translate(-1 -1)"/>`}
+    p.forEach(q=>tusuk+=`<circle cx="${q[0]}" cy="${q[1]}" r="8.5" fill="${w[0]}" stroke="#0a122066"/><circle cx="${q[0]-1.5}" cy="${q[1]-1.5}" r="3.6" fill="${w[1]}" opacity=".85"/>`)}
+  const t=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-family="var(--mono)" font-size="11" font-weight="700" fill="#26303f" text-anchor="middle" ${o}>${esc(s)}</text>`,jack=(p,c)=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${c}" stroke="#0008" stroke-width=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="#15181d"/>`;
+  const modul=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#mdl)" stroke="#9aa3b0"/>`+[[x+8,y+8],[x+w-8,y+8],[x+8,y+h-8],[x+w-8,y+h-8]].map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="3" fill="#aab1bc" stroke="#7c8592" stroke-width=".7"/><path d="M${s[0]-2} ${s[1]}h4" stroke="#5e6672" stroke-width=".8"/>`).join('');
+  const led=(x,y,on,w='#38e07b')=>`<circle cx="${x}" cy="${y}" r="4.4" fill="${on?w:'#3a4350'}" ${on?`style="filter:drop-shadow(0 0 4px ${w})"`:''}/>`,hid=!L.trip;
+  let o=`<defs><linearGradient id="mdl" x2="0" y2="1"><stop stop-color="#f4f5f7"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient><linearGradient id="alu" x2="0" y2="1"><stop stop-color="#dfe4ea"/><stop offset=".5" stop-color="#a9b2bd"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient><radialGradient id="mrh" cx=".38" cy=".32"><stop stop-color="#ff7f86"/><stop offset="1" stop-color="#b3141e"/></radialGradient><radialGradient id="hju" cx=".38" cy=".32"><stop stop-color="#7fe3a5"/><stop offset="1" stop-color="#12813f"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" rx="10" fill="#1c2738"/><rect x="6" y="6" width="${W-12}" height="${H-12}" rx="6" fill="#29374c"/><rect x="6" y="6" width="${W-12}" height="16" fill="url(#alu)"/><rect x="6" y="${H-22}" width="${W-12}" height="16" fill="url(#alu)"/>
+  <text x="26" y="42" font-family="var(--sans)" font-size="15" font-weight="800" fill="#fff">TRAINER PLC</text><text x="142" y="42" font-family="var(--mono)" font-size="11" fill="#a9bbd8">SMK Mitra Industri 02 / Teknik Mekatronika</text>`;
+  // catu daya
+  o+=modul(26,54,186,yA-54+32)+t(119,78,'CATU DAYA 24 VDC')+`<rect x="70" y="92" width="98" height="46" rx="4" fill="#0d1a12"/><text x="119" y="125" text-anchor="middle" font-family="var(--mono)" font-size="26" font-weight="700" fill="${hid?'#ff4a3d':'#4a1712'}">${hid?'24.0':'00.0'}</text>`+
+   `<g data-mcb="1" style="cursor:pointer" role="button" tabindex="0" aria-label="MCB, ${hid?'ON':'trip, klik untuk menyalakan lagi'}"><rect x="96" y="150" width="46" height="66" rx="4" fill="#eceef1" stroke="#8b94a1"/><rect x="109" y="${hid?162:182}" width="20" height="20" rx="3" fill="${hid?'#17191d':'#d61f2b'}"/>${t(119,212,hid?'ON':'TRIP','style="font-size:9px"')}</g>`+t(80,yA-18,'+24 V','fill="#b3141e"')+t(164,yA-18,'0 V','fill="#123a86"')+[...T.vj].map(p=>jack(p,'#d3222c')).join('')+[...T.nj].map(p=>jack(p,'#1b4fb3')).join('');
+  // PLC
+  const w2=pw-60;o+=modul(px,54,pw,yA-54+32)+`<rect x="${px+30}" y="70" width="${w2}" height="152" rx="5" fill="#2b2e33" stroke="#0b0d10"/><rect x="${px+30}" y="70" width="${w2}" height="24" fill="#3b3f46"/><rect x="${px+30}" y="198" width="${w2}" height="24" fill="#3b3f46"/>`+
+   `<text x="${px+48}" y="134" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">OMRON</text><text x="${px+48}" y="156" font-family="var(--mono)" font-size="13" fill="#c9ced6">SYSMAC CP2E</text>`+
+   `<text x="${px+48}" y="180" font-family="var(--mono)" font-size="11" fill="#9aa3b0">POWER</text>${led(px+104,176,hid)}<text x="${px+126}" y="180" font-family="var(--mono)" font-size="11" fill="#9aa3b0">RUN</text>${led(px+166,176,hid&&L.run)}`;
+  [['IN',IN,L.hit.i],['OUT',OUTP,L.q]].forEach(([n,a,b],r)=>{const X=px+Math.max(236,w2*.24),Y=122+r*46;o+=`<text x="${X-14}" y="${Y+4}" text-anchor="end" font-family="var(--mono)" font-size="12" font-weight="700" fill="#e7eaee">${n}</text>`;a.forEach((s,i)=>{const on=hid&&b>>i&1;o+=`<g ${r?`data-q="${i}" ${L.bisaPaksa?'style="cursor:pointer" role="button" tabindex="0"':''} aria-label="Output ${s} ${on?'ON':'OFF'}"`:''}><rect x="${X+i*56-6}" y="${Y-16}" width="54" height="38" fill="transparent"/>${led(X+i*56+20,Y,on,r?'#ffb02e':'#38e07b')}<text x="${X+i*56+20}" y="${Y+17}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="#aeb6c2">${s}</text></g>`})});
+  for(const n of ['COM',...IN])o+=t(jk[plc.id+':'+n][0],yA-17,n,'style="font-size:10px"')+jack(jk[plc.id+':'+n],n=='COM'?'#5d6672':'#e0a800');
+  GRUP.forEach((g,i)=>{o+=t(jk[plc.id+':COM'+i][0],yA-17,'COM','style="font-size:10px"')+jack(jk[plc.id+':COM'+i],'#5d6672');g.forEach(q=>o+=t(jk[plc.id+':'+OUTP[q]][0],yA-17,OUTP[q],'style="font-size:9.5px"')+jack(jk[plc.id+':'+OUTP[q]],'#1c8f4a'))});
+  // modul bawah
+  for(const[k,x,LM]of pos){const J=JENIS[k.j],i=k.id,cx=x+LM/2-2,on=hid&&!!L.hit.on[i],on2=hid&&!!(L.hit.on2||{})[i],tk=!!L.tekan[i],Y=yB+88,bw=(s,a)=>t(cx,yB+144,s,`fill="${a||'#5b6675'}"`);
+    o+=modul(x+2,yB-24,LM-8,192);for(const p of J.jk?Object.keys(J.jk):['a','b'])o+=jack(jk[i+':'+p],'#5d6672')+(J.jk?t(jk[i+':'+p][0],yB+24,J.jk[p],'style="font-size:9.5px"'):'');o+=t(cx,yB+(J.jk?42:36),k.n);
+    const tb=`<g data-tb="${i}" role="button" tabindex="0" aria-pressed="${tk}" aria-label="${esc(J.nama+' '+k.n)}" style="cursor:pointer"><rect x="${x+4}" y="${yB+48}" width="${LM-12}" height="114" fill="transparent"/>`;
+    if(J.saklar){o+=tb;
+      if(k.j=='lsno'||k.j=='lsnc')o+=`<rect x="${cx-26}" y="${Y-4}" width="52" height="34" rx="4" fill="#30353d"/><g transform="rotate(${tk?18:-14} ${cx-14} ${Y-4})"><rect x="${cx-16}" y="${Y-9}" width="44" height="5" rx="2" fill="#c9a227"/><circle cx="${cx+27}" cy="${Y-9}" r="8" fill="#eceef1" stroke="#5e6672" stroke-width="2"/></g>`;
+      else{o+=`<circle cx="${cx}" cy="${Y}" r="33" fill="#c5cbd4" stroke="#8a93a0"/><circle cx="${cx}" cy="${Y}" r="28" fill="#30353d"/>`;
+      if(k.j=='sel')o+=`<g transform="rotate(${tk?45:-45} ${cx} ${Y})"><circle cx="${cx}" cy="${Y}" r="22" fill="#171a1f"/><rect x="${cx-6}" y="${Y-24}" width="12" height="46" rx="5" fill="#3d434d"/><rect x="${cx-1.5}" y="${Y-22}" width="3" height="14" fill="#fff"/></g>`;
+      else o+=`<circle cx="${cx}" cy="${Y+(tk?2:0)}" r="${k.j=='es'?30:tk?20:23}" fill="url(#${k.j=='pbno'?'hju':'mrh'})" stroke="#0006"/>${tk?`<circle cx="${cx}" cy="${Y+2}" r="${k.j=='es'?30:20}" fill="#0004"/>`:''}`}
+      o+=bw(k.j=='sel'?(tk?'1':'0'):J.nc?'NC':'NO')+'</g>'}
+    else if(J.sensor){const s=hid&&!!L.hit.siap[i],ak=s&&!!(L.hit.sn||{})[i];o+=tb+`<rect x="${cx-15}" y="${Y-26}" width="30" height="36" rx="3" fill="${k.j=='ir'?'#23272e':'#aab1bc'}" stroke="#5e6672"/>${k.j=='ir'?`<circle cx="${cx}" cy="${Y}" r="5" fill="#7a1016"/>`:`<path d="M${cx-15} ${Y-18}h30M${cx-15} ${Y-11}h30M${cx-15} ${Y-4}h30" stroke="#7c8592"/><rect x="${cx-15}" y="${Y+2}" width="30" height="8" fill="${k.j=='kap'?'#2d6fc0':'#e07b1f'}"/>`}<circle cx="${cx+8}" cy="${Y-20}" r="3.6" fill="${ak?'#ffb02e':s?'#2fae5e':'#3a4350'}"/>${tk?`<rect x="${cx-24}" y="${Y+18}" width="48" height="18" rx="2" fill="${k.j=='ind'?'#8d97a5':'#b98045'}" stroke="#0005"/>`:`<path d="M${cx-24} ${Y+36}h48" stroke="#9aa3b0" stroke-dasharray="3 3"/>`}`+bw(!s?'TANPA 24 V':tk?'ADA BENDA':'KOSONG',ak?'#a96700':'')+'</g>'}
+    else if(k.j=='rl'){o+=`<rect x="${cx-42}" y="${Y-30}" width="84" height="66" rx="5" fill="#cfe3f5" fill-opacity=".75" stroke="#7c93ac"/><rect x="${cx-32}" y="${Y-14}" width="26" height="40" fill="#b5651d"/><path d="M${cx-32} ${Y-6}h26M${cx-32} ${Y+2}h26M${cx-32} ${Y+10}h26M${cx-32} ${Y+18}h26" stroke="#8a4a12"/><path d="M${cx+8} ${Y+26}L${cx+(on?12:24)} ${Y-14}" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><circle cx="${cx+8}" cy="${Y-18}" r="3" fill="#8b94a1"/><circle cx="${cx+28}" cy="${Y-18}" r="3" fill="#8b94a1"/>${led(cx-33,Y-22,on,'#ff4a3d')}`+bw(on?'NARIK':'LEPAS',on?'#12813f':'')}
+    else if(J.sil){const p=(L.pos||{})[i]||0,X0=x+26,S=J.sil==2?86:58,ln=LM-150;o+=`<rect x="${X0}" y="${Y-17}" width="${ln}" height="34" rx="3" fill="#dfe5ec" stroke="#6f7985"/><rect x="${X0}" y="${Y-20}" width="9" height="40" fill="#8a93a0"/><rect x="${X0+ln-9}" y="${Y-20}" width="9" height="40" fill="#8a93a0"/><rect x="${X0+11+p*(ln-34)}" y="${Y-13}" width="11" height="26" fill="#3b424c"/><rect x="${X0+22+p*(ln-34)}" y="${Y-4}" width="${ln-22+20}" height="8" fill="#b7bec8" stroke="#7c8592" stroke-width=".7"/><rect x="${X0+ln+18+p*(ln-34)}" y="${Y-12}" width="10" height="24" rx="2" fill="#e07b1f"/>`+led(X0+14,Y+27,hid&&p<=.02,'#ffb02e')+led(X0+ln-14,Y+27,hid&&p>=.98,'#ffb02e')+t(X0+30,Y+31,'a0','style="font-size:9.5px"')+t(X0+ln-30,Y+31,'a1','style="font-size:9.5px"')+led(X0+4,yB+142,on,'#38e07b')+t(X0+24,yB+146,J.sil==2?'Y1':'Y')+(J.sil==2?led(X0+46,yB+142,on2,'#38e07b')+t(X0+66,yB+146,'Y2'):'')+t(cx+30,yB+146,p<=.02?'MUNDUR':p>=.98?'MAJU':'GERAK','fill="#5b6675"')}
+    else if(J.warna)o+=`<circle cx="${cx}" cy="${Y}" r="30" fill="#c5cbd4" stroke="#8a93a0"/><circle cx="${cx}" cy="${Y}" r="24" fill="${J.warna}" ${on?`style="filter:drop-shadow(0 0 14px ${J.warna}) brightness(1.25)"`:'style="filter:brightness(.42)"'}/><ellipse cx="${cx-7}" cy="${Y-9}" rx="8" ry="5" fill="#fff" opacity="${on?.75:.18}"/>`+bw(on?'ON':'OFF',on?'#12813f':'');
+    else if(k.j=='bz')o+=`<circle cx="${cx}" cy="${Y}" r="28" fill="#17191d"/>${[8,15,22].map(r=>`<circle cx="${cx}" cy="${Y}" r="${r}" fill="none" stroke="${on?'#ffb02e':'#4a515c'}" stroke-width="2"/>`).join('')}`+bw(on?'BUNYI':'OFF',on?'#a96700':'');
+    else o+=`<circle cx="${cx}" cy="${Y}" r="30" fill="#5d6672" stroke="#3b424c"/><g class="${on?'pt':''}" style="transform-origin:${cx}px ${Y}px">${[0,120,240].map(a=>`<rect x="${cx-4}" y="${Y-25}" width="8" height="25" rx="4" fill="#dfe4ea" transform="rotate(${a} ${cx} ${Y})"/>`).join('')}</g><circle cx="${cx}" cy="${Y}" r="6" fill="#23272e"/>`+bw(on?'JALAN':'OFF',on?'#12813f':'')}
+  return{svg:o+kab+tusuk,W,H}}
+// ===== HALAMAN =====
+const $=(s,e=document)=>e.querySelector(s),APP=$('#app');let B=null;
+const STS={draf:['Dikerjakan',''],kumpul:['Dikumpulkan','warn'],dinilai:['Dinilai','ok']};
+const cip=(t,c='')=>`<span class="cip ${c}">${esc(t)}</span>`,jam=d=>d?new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function dialog(html,siap){const d=document.createElement('dialog');d.innerHTML=html;document.body.append(d);d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target.closest('[data-tutup]'))d.close()});siap&&siap(d);d.showModal();return d}
+const tanya=(j,p,ya,bahaya)=>new Promise(r=>{const d=dialog(`<h2>${esc(j)}</h2><p class="mu">${esc(p)}</p><div class="ak"><button class="t" data-tutup>Batal</button><button class="t ${bahaya?'b':'u'}" id="y">${esc(ya)}</button></div>`,d=>{$('#y',d).onclick=()=>{r(true);d.close()}});d.addEventListener('close',()=>r(false))});
+const kabar=(j,p)=>dialog(`<h2>${esc(j)}</h2><p>${esc(p)}</p><div class="ak"><button class="t u" data-tutup>Oke</button></div>`);
+function atas(){return`${CONTOH?`<div class="contoh">Mode contoh: datanya hilang kalau halaman ditutup. Isi alamat Supabase di index.html supaya akun dan nilai tersimpan.</div>`:''}<header class="atas"><b>LAB PLC</b><span class="m">SMK Mitra Industri 02</span><span class="s"></span><span>${esc(SESI.nama)}</span><button class="t k" id="tema">Tema</button><button class="t k" id="sandi">Ganti sandi</button><button class="t k" id="keluar">Keluar</button></header>`}
+function pasangAtas(E=document){$('#tema',E).onclick=gantiTema;$('#keluar',E).onclick=async()=>{try{await api('lab_keluar')}catch(e){}SESI=null;simp.s('sesi',null);tampil()};
+  $('#sandi',E).onclick=()=>dialog(`<form method="dialog"><h2>Ganti sandi</h2><label for="sl">Sandi lama</label><input id="sl" type="password" autocomplete="current-password"><label for="sb">Sandi baru, minimal 6 karakter</label><input id="sb" type="password" autocomplete="new-password"><p class="galat" role="alert"></p><div class="ak"><button type="button" class="t" data-tutup>Batal</button><button class="t u">Simpan sandi</button></div></form>`,d=>{$('form',d).onsubmit=async e=>{e.preventDefault();try{await api('lab_ganti_sandi',{p_lama:$('#sl',d).value,p_baru:$('#sb',d).value});d.close();kabar('Sandi sudah diganti','Pakai sandi baru waktu masuk berikutnya.')}catch(x){$('.galat',d).textContent=x.message}}})}
+function gantiTema(){const r=document.documentElement,g=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark'?'light':'dark';r.dataset.theme=g;try{localStorage.setItem('labtema',g)}catch(e){}}
+function tampil(){if(B){B.tutup();B=null}if(!SESI)return masuk();SESI.peran=='guru'?guru():siswa()}
+function masuk(){APP.innerHTML=`<main class="masuk"><form><h1>LAB PLC</h1><p class="mu" style="margin:0">Teknik Mekatronika, SMK Mitra Industri 02</p><label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none" required><label for="p">Sandi</label><input id="p" type="password" autocomplete="current-password" required><p class="galat" role="alert"></p><button class="t u">Masuk</button>${CONTOH?'<p class="mu" style="font-size:13.5px;margin:16px 0 0">Mode contoh. Siswa: <b class="mono">ani</b> / <b class="mono">ani</b>. Guru: <b class="mono">guru</b> / <b class="mono">guru</b>.</p>':''}</form></main>`;
+  $('form').onsubmit=async e=>{e.preventDefault();const t=$('button');t.disabled=true;$('.galat').textContent='';try{SESI=await api('lab_masuk',{p_user:$('#u').value,p_sandi:$('#p').value});simp.s('sesi',CONTOH?null:SESI);tampil()}catch(x){$('.galat').textContent=x.message;t.disabled=false}}}
+// ---- siswa: langsung ke papan trainer yang terakhir dikerjakan
+const kodeBaru=()=>'r'+Date.now().toString(36);
+async function siswa(kode){let d;try{d=await api('lab_daftar')}catch(e){if(!SESI)return;APP.innerHTML=atas()+`<main class="isi"><p class="galat">${esc(e.message)}</p><button class="t" onclick="tampil()">Coba lagi</button></main>`;pasangAtas();return}
+  d.sort((a,b)=>String(b.diubah).localeCompare(String(a.diubah)));bengkel(kode||(d[0]?d[0].soal:kodeBaru()),null)}
+async function daftarRangkaian(simpanDulu){if(!await simpanDulu())return kabar('Belum tersimpan','Perubahan terakhir belum masuk server. Cek internet, lalu coba lagi.');let d;try{d=await api('lab_daftar')}catch(e){return kabar('Tidak bisa dimuat',e.message)}d.sort((a,b)=>String(b.diubah).localeCompare(String(a.diubah)));
+  dialog(`<h2>Rangkaian saya</h2><div class="kartu">${d.map(k=>`<div class="soal"><button class="buka" data-o="${esc(k.soal)}"><b>${esc(k.judul||'Tanpa judul')}</b><br><span class="mu" style="font-size:13px">${jam(k.diubah)}${k.catatan?'. Catatan guru: '+esc(k.catatan):''}</span></button><span></span>${k.status=='dinilai'?cip('Nilai '+k.nilai,'ok'):cip(...STS[k.status])}${k.status=='draf'?`<button class="t k b" data-x="${esc(k.soal)}">Hapus</button>`:'<span></span>'}</div>`).join('')||'<p style="padding:0 16px">Belum ada rangkaian tersimpan.</p>'}</div><p class="galat" role="alert"></p><div class="ak"><button class="t" data-tutup>Tutup</button><button class="t u" data-o="baru">Rangkaian baru</button></div>`,g=>{g.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o){g.close();if(B)B.tutup();siswa(b.dataset.o=='baru'?kodeBaru():b.dataset.o)}
+    else if(b.dataset.x){if(b.dataset.yakin){try{await api('lab_hapus_rangkaian',{p_soal:b.dataset.x});b.closest('.soal').remove();if(B&&B.kode==b.dataset.x){g.close();B.tutup();siswa()}}catch(x){$('.galat',g).textContent=x.message}}else{b.dataset.yakin=1;b.textContent='Yakin hapus?'}}})})}
+// ---- guru
+let GT={hal:'nilai',kelas:'',tunggu:false};
+async function guru(){APP.onclick=null;APP.innerHTML=atas()+'<main class="isi"><p class="mu">Memuat...</p></main>';pasangAtas();let d;try{d=await api('lab_rekap')}catch(e){if($('.isi'))$('.isi').innerHTML=`<p class="galat">${esc(e.message)}</p><button class="t" onclick="tampil()">Coba lagi</button>`;return}
+  const kl=[...new Set(d.siswa.map(s=>s.kelas))].sort();if(!kl.includes(GT.kelas))GT.kelas=kl[0]||'';const S=d.siswa.filter(s=>s.kelas==GT.kelas),tg=d.kerja.filter(k=>k.status=='kumpul').length,KS=i=>d.kerja.filter(k=>k.akun==i).sort((a,b)=>String(a.soal).localeCompare(String(b.soal))),rata=i=>{const n=KS(i).filter(k=>k.status=='dinilai').map(k=>k.nilai);return n.length?Math.round(n.reduce((a,b)=>a+b)/n.length):null};
+  const pil=kl.length?`<select id="kl" style="width:auto" aria-label="Kelas">${kl.map(k=>`<option ${k==GT.kelas?'selected':''}>${esc(k)}</option>`).join('')}</select>`:'';
+  $('.isi').innerHTML=`<h1>${GT.hal=='nilai'?'Hasil rangkaian siswa':'Akun siswa'}</h1><p class="mu" style="margin:0">${d.siswa.length} siswa, ${tg} rangkaian menunggu dinilai.</p><div class="tab"><button class="t" data-h="nilai" aria-pressed="${GT.hal=='nilai'}">Penilaian</button><button class="t" data-h="akun" aria-pressed="${GT.hal=='akun'}">Akun siswa</button><span style="flex:1"></span>${pil}</div>`+(GT.hal=='nilai'?
+   `<div class="tab"><button class="t k" data-t="1" aria-pressed="${GT.tunggu}">Hanya yang menunggu nilai</button><button class="t k" id="csv" style="margin-left:auto">Unduh nilai (CSV)</button></div>`+(S.length?`<div class="kartu geser"><table class="rekap"><thead><tr><th>Siswa</th><th>Rangkaian</th><th class="c">Rata</th></tr></thead><tbody>${S.map(s=>{const l=KS(s.id).filter(k=>!GT.tunggu||k.status=='kumpul');if(GT.tunggu&&!l.length)return'';return`<tr><td>${esc(s.nama)}</td><td><div class="rk">${l.map(k=>`<button class="${esc(k.status)}" data-a="${s.id}" data-s="${esc(k.soal)}" title="${STS[k.status][0]}, ${jam(k.diubah)}">${esc(k.judul||'Tanpa judul')} <b>${k.status=='dinilai'?+k.nilai:k.status=='kumpul'?'nilai':'...'}</b></button>`).join('')||'<span class="mu">Belum ada</span>'}</div></td><td class="c"><b>${rata(s.id)??'-'}</b></td></tr>`}).join('')||''}</tbody></table>${GT.tunggu&&!S.some(s=>KS(s.id).some(k=>k.status=='kumpul'))?'<p style="padding:0 16px">Tidak ada yang menunggu nilai.</p>':''}</div><p class="mu" style="font-size:13.5px">Klik rangkaian untuk membuka papan siswa. Oranye: menunggu nilai. Hijau: sudah dinilai. Abu-abu: masih dikerjakan.</p>`:'<p>Belum ada siswa. Buka tab Akun siswa untuk menambahkan.</p>')
+   :`<div class="kartu" style="padding:18px"><b>Tambah siswa</b><p class="mu" style="margin:2px 0 0;font-size:14px">Tempel daftar nama, satu nama per baris. Username dan PIN dibuatkan otomatis.</p><label for="kb">Kelas</label><input id="kb" value="${esc(GT.kelas)}" placeholder="XI Mekatronika 1"><label for="nm">Nama siswa</label><textarea id="nm" rows="5"></textarea><p class="galat" role="alert"></p><button class="t u" id="tb">Buat akun</button></div>${S.length?`<h2>${esc(GT.kelas)}</h2><div class="kartu geser"><table><thead><tr><th>Nama</th><th>Username</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.nama)}</td><td class="mono">${esc(s.username)}</td><td style="text-align:right"><button class="t k" data-r="${s.id}">Buat PIN baru</button> <button class="t k b" data-x="${s.id}">Hapus</button></td></tr>`).join('')}</tbody></table></div>`:''}`);
+  const cari=i=>d.siswa.find(s=>s.id==i);if($('#kl'))$('#kl').onchange=e=>{GT.kelas=e.target.value;guru()};
+  if($('#csv'))$('#csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};unduh('Nilai '+(GT.kelas||'kelas')+'.csv','text/csv',btoa(unescape(encodeURIComponent('\ufeff'+[['Nama','Kelas','Rangkaian','Status','Nilai','Rata-rata'],...S.flatMap(s=>{const l=KS(s.id);return l.length?l.map((k,i)=>[s.nama,s.kelas,k.judul||'Tanpa judul',STS[k.status][0],k.nilai,i?'':rata(s.id)]):[[s.nama,s.kelas,'','Belum ada','','']]})].map(r=>r.map(q).join(',')).join('\r\n')))))};
+  if($('#tb'))$('#tb').onclick=async()=>{const kelas=$('#kb').value.trim(),nama=$('#nm').value.split('\n').map(x=>x.trim()).filter(Boolean),pk=new Set(d.siswa.map(s=>s.username));if(!kelas||!nama.length){$('.galat').textContent='Isi kelas dan minimal satu nama.';return}
+    const data=nama.map(n=>{let u=n.toLowerCase().normalize('NFD').replace(/[^a-z\s]/g,'').trim().split(/\s+/).slice(0,2).join('.').slice(0,30)||'siswa';if(u.length<3)u+='.siswa';let v=u,i=2;while(pk.has(v))v=u+i++;pk.add(v);return{username:v,nama:n,kelas,sandi:pin()}});
+    try{const h=await api('lab_tambah_siswa',{p_data:data});const lw=new Set(h.lewat);GT.kelas=kelas;kartuAkun(data.filter(x=>!lw.has(x.nama)),h.lewat);guru()}catch(x){$('.galat').textContent=x.message}};
+  APP.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset;try{
+    if(v.h){GT.hal=v.h;guru()}else if(v.t){GT.tunggu=!GT.tunggu;guru()}else if(v.a)bengkel(v.s,cari(v.a));
+    else if(v.r){const p=pin(),s=cari(v.r);if(await tanya('Buat PIN baru?',`PIN lama ${s.nama} langsung tidak berlaku.`,'Buat PIN')){await api('lab_reset_sandi',{p_akun:v.r,p_baru:p});kartuAkun([{...s,sandi:p}],[])}}
+    else if(v.x){const s=cari(v.x);if(await tanya('Hapus akun?',`Akun ${s.nama} dan semua rangkaiannya terhapus, tidak bisa dikembalikan.`,'Hapus akun',1)){await api('lab_hapus_siswa',{p_akun:v.x});guru()}}}catch(x){kabar('Belum berhasil',x.message)}}}
+const pin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)};
+function unduh(n,m,b){const a=document.createElement('a');a.href=`data:${m};base64,`+b;a.download=n;a.click()}
+function kartuAkun(l,lw){dialog(`<h2>PIN siswa</h2><p class="mu">Simpan sekarang. PIN tidak bisa dilihat lagi setelah jendela ini ditutup.</p><div class="geser"><table><thead><tr><th>Nama</th><th>Username</th><th>PIN</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.nama)}</td><td class="mono">${esc(x.username)}</td><td class="mono"><b>${esc(x.sandi)}</b></td></tr>`).join('')}</tbody></table></div>${lw.length?`<p class="galat">Dilewati karena username sudah ada: ${esc(lw.join(', '))}</p>`:''}<div class="ak"><button class="t" id="un">Unduh CSV</button><button class="t u" data-tutup>Sudah disimpan</button></div>`,d=>$('#un',d).onclick=()=>unduh('Akun siswa.csv','text/csv',btoa(unescape(encodeURIComponent('\ufeffNama,Username,PIN\r\n'+l.map(x=>`"${x.nama.replace(/"/g,'""')}",${x.username},${x.sandi}`).join('\r\n'))))))}
+// ===== BENGKEL: mode rangkai dan mode uji =====
+async function bengkel(id,sw){let D;try{D=await api('lab_buka',{p_soal:id,...(sw?{p_akun:sw.id}:{})})}catch(e){kabar('Tidak bisa dibuka',e.message);return}
+  APP.onclick=null;const R=D?rapikan(D.rangkaian):kosong();
+  const st={mode:sw?'uji':'edit',pilih:{},alat:null,kabel:null,tekan:{},trip:false,paksa:0,S:{rl:{},pos:{}},tuju:{},undo:[],redo:[],vb:null,uji:D&&D.uji||null,status:D?D.status:'draf',dirty:false},baca=()=>sw||st.status!='draf';
+  APP.innerHTML=`<div class="bk">${CONTOH&&!sw?'<div class="contoh">Mode contoh: datanya hilang kalau halaman ditutup.</div>':''}<div class="bar"><button class="t k" id="kb">${sw?'Kembali':'Rangkaian'}</button><div class="j">${sw?`<b>${esc(R.judul||'Tanpa judul')}</b>`:`<input id="jd" maxlength="60" aria-label="Judul rangkaian" placeholder="Beri judul, contoh: JOB 1 nomor 2" value="${esc(R.judul)}">`}<span>${esc(sw?sw.nama:SESI.nama)} <span id="sp"></span></span></div><div class="mode" role="group" aria-label="Mode"><button data-m="edit">Rangkai</button><button data-m="uji">Uji</button></div><span class="kon" id="kon"><i></i><span></span></span><span id="ak"></span>${sw?'':'<button class="t k" id="mn">Akun</button>'}</div><div class="ruang" id="rg"></div></div>`;
+  if($('#jd'))$('#jd').onchange=e=>{if(baca()){e.target.value=R.judul;return}R.judul=e.target.value.trim();jadwal()};
+  if($('#mn'))$('#mn').onclick=()=>dialog(`<h2>${esc(SESI.nama)}</h2><p class="mu">${esc(SESI.kelas||'')}</p><div class="tab"><button class="t" id="tema">Ganti tema</button><button class="t" id="sandi">Ganti sandi</button><button class="t b" id="keluar">Keluar</button></div><div class="ak"><button class="t" data-tutup>Tutup</button></div>`,d=>{pasangAtas(d);const f=$('#keluar',d).onclick;$('#keluar',d).onclick=async()=>{if(!await simpan())return kabar('Belum tersimpan','Cek internet dulu, rangkaian terakhir belum masuk server.');d.close();f()}});
+  const beri=(t,k)=>{const e=$('#sp');if(e)e.textContent=t?'· '+t:''};let tm;
+  async function simpan(){clearTimeout(tm);if(baca()||!st.dirty)return true;st.dirty=false;beri('menyimpan...');try{await api('lab_simpan',{p_soal:id,p_rangkaian:R,p_uji:st.uji});beri('tersimpan');return true}catch(e){st.dirty=true;beri('belum tersimpan: '+e.message);tm=setTimeout(simpan,6000);return false}}
+  const jadwal=()=>{st.dirty=true;beri('belum disimpan');clearTimeout(tm);tm=setTimeout(simpan,1500)};
+  const rekam=()=>{st.undo.push(JSON.stringify(R));if(st.undo.length>80)st.undo.shift();st.redo=[]},ubah=()=>{if(st.uji){st.uji=null;pesan('Rangkaian berubah, jadi catatan uji lama dihapus.')}jadwal();gambar();sisi()},pakai=s=>{const o=JSON.parse(s);R.k=o.k;R.w=o.w;st.pilih={};ubah()};
+  const pesan=t=>{const p=$('.pesan');if(p)p.innerHTML=t?`<span>${esc(t)}</span>`:''};
+  B={tutup(){B=null;PLC.kirim(0);PLC.berhenti();clearInterval(gerak);clearTimeout(tm);removeEventListener('keydown',tut);removeEventListener('pointerup',lepas);removeEventListener('beforeunload',bf)},R,st,kode:id};
+  var gerak=0;
+  const bf=e=>{if(st.dirty){simpan();e.preventDefault()}};addEventListener('beforeunload',bf);
+  $('#kb').onclick=async()=>{if(!sw)return daftarRangkaian(simpan);if(!await simpan()&&!await tanya('Belum tersimpan','Perubahan terakhir belum masuk server. Tetap keluar?','Keluar',1))return;tampil()};
+  $('.mode').onclick=e=>{const m=e.target.dataset.m;if(m&&m!=st.mode){st.mode=m;st.kabel=st.alat=null;st.tekan={};st.paksa=0;st.S={rl:{},pos:{}};st.tuju={};ruang()}};
+  function tombolAtas(){const a=$('#ak');if(sw){a.innerHTML=st.status=='draf'?cip('Belum dikumpulkan'):'<button class="t u k" id="nl">Beri nilai</button>'+(D.file_nama?' <button class="t k" id="fl">Unduh program</button>':'');if($('#nl'))$('#nl').onclick=nilai;if($('#fl'))$('#fl').onclick=async()=>{try{const f=await api('lab_file',{p_akun:sw.id,p_soal:id});unduh(f.nama.replace(/[^\w. ()-]/g,'_'),'application/octet-stream',f.isi)}catch(e){kabar('Gagal mengunduh',e.message)}}}
+    else if(st.status=='draf'){a.innerHTML='<button class="t u k" id="km">Kumpulkan</button>';$('#km').onclick=kumpul}
+    else if(st.status=='kumpul'){a.innerHTML=cip('Dikumpulkan','warn')+' <button class="t k" id="tr">Tarik lagi</button>';$('#tr').onclick=async()=>{try{await api('lab_tarik',{p_soal:id});st.status='draf';ruang()}catch(e){kabar('Tidak bisa ditarik',e.message)}}}
+    else a.innerHTML=cip('Nilai '+D.nilai,'ok')}
+  function kumpul(){if(!R.w.length)return kabar('Masih kosong','Rangkai dulu komponennya sebelum dikumpulkan.');if(!R.judul)return kabar('Belum ada judul','Isi judul di atas dulu, misalnya JOB 1 nomor 2, supaya guru tahu ini tugas yang mana.');const m=periksa(R).filter(h=>h.t=='x').length,u=st.uji;dialog(`<h2>Kumpulkan rangkaian</h2><ul class="prk"><li class="${m?'':'ok'}">${m?m+' masalah di rangkaian belum dibereskan':'Rangkaian sudah benar'}</li><li class="${u?'ok':'w'}">${u?'Sudah diuji dengan CX-Simulator':'Belum pernah diuji dengan CX-Simulator'}</li></ul><label for="cx">File program CX-Programmer (.cxp), boleh dikosongkan</label><input id="cx" type="file" accept=".cxp,.cxt,.opt"><p class="galat" role="alert"></p><div class="ak"><button class="t" data-tutup>Batal</button><button class="t u" id="ok">Kumpulkan</button></div>`,d=>{$('#ok',d).onclick=async()=>{const f=$('#cx',d).files[0];try{if(f&&f.size>1400000)throw Error('File program maksimal 1,4 MB.');if(f&&!/\.(cxp|cxt|opt)$/i.test(f.name))throw Error('Pilih file dari CX-Programmer (.cxp).');$('#ok',d).disabled=true;st.dirty=true;if(!await simpan())throw Error('Rangkaian belum tersimpan. Cek internet.');let x={};if(f){const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));x={p_file_nama:f.name,p_file_isi:btoa(s)}}await api('lab_kumpul',{p_soal:id,...x});st.status='kumpul';d.close();ruang()}catch(e){$('.galat',d).textContent=e.message;$('#ok',d).disabled=false}}})}
+  function nilai(){const w=R.w.length&&!periksa(R).some(h=>h.t=='x')?20:0,A=[['Wiring rapi dan benar',20,w],['Program ladder',30,''],['Hasil uji sesuai soal',40,''],['5R dan keselamatan kerja',10,'']];
+    dialog(`<h2>Nilai ${esc(sw.nama)}</h2><p class="mu">Nilai wiring diisi dari pemeriksaan rangkaian. Silakan diubah.</p><div class="rin">${A.map((a,i)=>`<label for="a${i}" style="margin:0;font-weight:500">${a[0]} (maks ${a[1]})</label><input id="a${i}" type="number" min="0" max="${a[1]}" value="${a[2]}">`).join('')}<b>Total</b><b class="mono" id="tt" style="text-align:right;padding-right:8px"></b></div><label for="ct">Catatan untuk siswa</label><textarea id="ct" rows="3">${esc(D.catatan||'')}</textarea><p class="galat" role="alert"></p><div class="ak"><button class="t" data-tutup>Batal</button><button class="t" id="kl">Kembalikan ke siswa</button><button class="t u" id="ok">Simpan nilai</button></div>`,d=>{const J=()=>A.reduce((t,a,i)=>t+Math.max(0,Math.min(a[1],Math.round(+$('#a'+i,d).value||0))),0),T=()=>$('#tt',d).textContent=J();T();d.oninput=T;
+      const kirim=async k=>{try{await api('lab_nilai',{p_akun:sw.id,p_soal:id,p_nilai:k?null:J(),p_catatan:$('#ct',d).value.trim(),p_kembalikan:k});d.close();tampil()}catch(e){$('.galat',d).textContent=e.message}};$('#ok',d).onclick=()=>kirim(false);$('#kl',d).onclick=()=>kirim(true)})}
+  // --- papan samping
+  const daftarIO=()=>{const p=petaIO(R),b=(j,l)=>l.length?`<tr><th colspan="2">${j}</th></tr>`+l.map(x=>`<tr><td class="mono" style="width:70px">${x[0]}</td><td>${esc(x[1])}</td></tr>`).join(''):'';return p.I.length+p.O.length?`<h3>Tabel I/O dari kabel</h3><table><tbody>${b('Input',p.I)}${b('Output',p.O)}</tbody></table>`:''};
+  const temuan=()=>{const P=periksa(R);return R.w.length?`<h3>Pemeriksaan rangkaian</h3><ul class="prk">${P.map(h=>`<li class="${h.t}">${esc(h.s)}</li>`).join('')||'<li class="ok">Tidak ada masalah kabel</li>'}</ul>`:''};
+  const catat=()=>{const l=st.uji&&Array.isArray(st.uji.baris)?st.uji.baris:[];return`<h3>Catatan uji</h3>${l.length?`<p class="mu" style="font-size:13px;margin:0 0 6px">${jam(st.uji.waktu)}, dengan CX-Simulator</p><table><thead><tr><th>Detik</th><th>Aktif</th><th>Output nyala</th></tr></thead><tbody>${l.slice(-60).map(b=>Array.isArray(b)?`<tr><td class="mono">${esc((+b[0]||0).toFixed(1))}</td><td>${esc(b[1]||'-')}</td><td>${esc(b[2]||'-')}</td></tr>`:'').join('')}</tbody></table>${baca()?'':'<p style="margin-top:10px"><button class="t k" id="uc">Mulai catatan baru</button></p>'}`:`<p class="mu" style="font-size:14px">${sw?'Siswa belum menguji dengan CX-Simulator.':'Terisi sendiri waktu tombol ditekan dan CX-Simulator terhubung. Guru bisa melihatnya.'}</p>`}`};
+  function sisi(){const e=$('.sisi');if(!e)return;const p=st.pilih.k&&R.k.find(k=>k.id==st.pilih.k);
+    if(st.mode=='edit')e.innerHTML=(p&&JENIS[p.j].awal&&p.j!='plc'&&!baca()?`<h3>${JENIS[p.j].nama}</h3><label for="nk" style="margin-top:0">Nama</label><input id="nk" maxlength="12" value="${esc(p.n)}"><p></p>`:'')+(R.w.length?'':`<h3>Cara merangkai</h3><ul class="prk cr"><li>Pilih komponen di kiri, klik kanvas untuk menaruh.</li><li>Klik kaki komponen, lalu klik kaki tujuan.</li><li>Klik kanvas di tengah jalan untuk membelokkan kabel.</li><li>Kalau sudah, buka mode Uji.</li></ul>`)+temuan()+daftarIO();
+    else e.innerHTML=(PLC.st=='on'||st.trip?'':(PLC.st=='node'?`<h3>Nyalakan program</h3><ul class="prk cr">${PLC.sebab=='admin'?'<li>CX-Programmer dibuka sebagai administrator. Tutup, lalu buka biasa.</li>':'<li>Buka CX-Programmer, buat ladder.</li><li>Tekan Ctrl+Shift+W. Lampu di atas akan hijau sendiri.</li>'}</ul>`:`<h3>Sekali saja di laptop ini</h3><ul class="prk cr"><li><a href="LabPLC-Jembatan.zip" download>Unduh jembatan</a>, lalu ekstrak.</li><li>Klik dua kali PASANG. Kalau Windows bertanya, pilih Run.</li><li>Kalau Chrome bertanya soal jaringan lokal, pilih Izinkan.</li></ul>`)+`<p class="mu" style="font-size:14px">Sementara itu, klik lampu OUT di PLC untuk mengetes jalur output.</p>`)+daftarIO()+catat()+(periksa(R).some(h=>h.t=='x')?temuan():'');
+    if($('#uc'))$('#uc').onclick=()=>{st.uji=null;t0=0;lama='';jadwal();sisi()};
+    if($('#nk'))$('#nk').onchange=x=>{rekam();p.n=x.target.value.trim()||JENIS[p.j].awal;ubah()}}
+  function ruang(){tombolAtas();$('.mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==st.mode));const g=$('#rg');g.className='ruang'+(st.mode=='uji'||baca()?' uji':'');
+    const pal=[['Catu daya',['v24','v0']],['Tombol',['pbno','pbnc','sel','es']],['Sensor',['lsno','lsnc','ind','kap','ir','npn']],['Output',['lh','lm','lk','lb','lp','bz','mt','rl']],['Pneumatik',['s1','s2']]];
+    g.innerHTML=(st.mode=='edit'&&!baca()?`<div class="pal">${pal.map(([n,l])=>`<h3>${n}</h3>${l.map(j=>`<button data-j="${j}" aria-pressed="false">${ikon(j)}<span>${JENIS[j].nama}</span></button>`).join('')}`).join('')}</div>`:'')+`<div class="kan" ${st.mode=='uji'?'style="background:#131c2b"':''}><svg id="kv" xmlns="http://www.w3.org/2000/svg"></svg>${st.mode=='edit'?`<div class="alat">${baca()?'':'<button class="t k" id="ur">Urungkan</button><button class="t k" id="ul">Ulangi</button><button class="t k" id="pt">Putar</button><button class="t k b" id="hp">Hapus</button>'}<button class="t k" id="ps">Paskan layar</button></div>`:''}<div class="pesan" aria-live="polite"></div></div><aside class="sisi"></aside>`;
+    if(st.mode=='edit'){pasangEditor();st.vb=st.vb||pas();gambar();PLC.berhenti();clearInterval(gerak);$('#kon').hidden=true}
+    else{$('#kon').hidden=false;pasangUji();PLC.mulai(tik);clearInterval(gerak);gerak=setInterval(dorong,60);tik()}sisi()}
+  const pas=()=>{const b=batas(R),e=$('.kan'),r=e.clientWidth/Math.max(1,e.clientHeight);let[x,y,w,h]=b;const m=Math.max(w,520);x-=(m-w)/2;w=m;if(w/h<r){const n=h*r;x-=(n-w)/2;w=n}else{const n=w/r;y-=(n-h)/2;h=n}return[x,y,w,h]};
+  // --- editor
+  const SV=()=>$('#kv'),titik=e=>{const b=SV().getBoundingClientRect(),v=st.vb;return[v[0]+(e.clientX-b.left)/b.width*v[2],v[1]+(e.clientY-b.top)/b.height*v[3]]},kisi=v=>Math.round(v/10)*10;
+  let kur=[0,0],seret=null;
+  function gambar(){if(st.mode!='edit')return;const v=st.vb;SV().setAttribute('viewBox',v.join(' '));SV().style.cursor=st.alat||st.kabel?'crosshair':'default';let o=`<defs><pattern id="ks" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".55" fill="#a9a48a"/><circle cx="10" cy="0" r=".55" fill="#a9a48a"/><circle cx="0" cy="10" r=".55" fill="#a9a48a"/><circle cx="10" cy="10" r=".55" fill="#a9a48a"/></pattern></defs><rect data-lt="1" x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" fill="url(#ks)" pointer-events="all"/>`+skema(R,st.pilih);
+    if(st.kabel){const s=st.sorot&&st.sorot!=st.kabel.a?st.sorot:null,u=s?pinPos(R.k.find(k=>k.id==s.split(':')[0]),s.split(':')[1]):{x:kisi(kur[0]),y:kisi(kur[1]),dx:0,dy:0};o+=`<path d="${dPath(jalur(R,{a:st.kabel.a,t:st.kabel.t},u))}" stroke="#1b62d6" stroke-width="1.8" stroke-dasharray="5 3" fill="none" pointer-events="none"/>`}
+    if(st.sorot){const[a,b]=st.sorot.split(':'),k=R.k.find(z=>z.id==a);if(k){const q=pinPos(k,b);o+=`<circle cx="${q.x}" cy="${q.y}" r="7" fill="none" stroke="#1b62d6" stroke-width="2" pointer-events="none"/>`}}
+    if(st.alat)o+=`<g transform="translate(${kisi(kur[0])} ${kisi(kur[1])})" opacity=".6" pointer-events="none">${simbol(st.alat)}</g>`;SV().innerHTML=o}
+  const idBaru=()=>'k'+(1+Math.max(0,...R.k.map(k=>+k.id.slice(1)))),namaBaru=j=>{const a=JENIS[j].awal;if(!a)return'';let n=1;while(R.k.some(k=>k.n==a+n))n++;return a+n};
+  function hapus(){if(baca())return;const p=st.pilih;if(p.w!=null){rekam();R.w.splice(p.w,1)}else if(p.k){const k=R.k.find(z=>z.id==p.k);if(!k||k.j=='plc')return pesan('PLC tidak bisa dihapus.');rekam();R.k=R.k.filter(z=>z!==k);R.w=R.w.filter(w=>!w.a.startsWith(k.id+':')&&!w.b.startsWith(k.id+':'))}else return pesan('Pilih dulu komponen atau kabelnya.');
+    R.k=R.k.filter(z=>z.j!='titik'||R.w.some(w=>w.a==z.id+':a'||w.b==z.id+':a'));st.pilih={};ubah()}
+  const putarK=()=>{const k=R.k.find(z=>z.id==st.pilih.k);if(!k||k.j=='plc'||baca())return;rekam();k.r=((k.r||0)+1)%4;ubah()};
+  function selesaiKabel(b){const a=st.kabel.a;if(a==b)return;if(R.w.some(w=>(w.a==a&&w.b==b)||(w.a==b&&w.b==a))){pesan('Dua kaki itu sudah tersambung.');st.kabel=null;return gambar()}rekam();R.w.push({a,b,t:st.kabel.t});st.kabel=null;pesan('');ubah()}
+  function pasangEditor(){const s=SV();
+    s.onpointermove=e=>{kur=titik(e);const p=e.target.closest&&e.target.closest('[data-pin]');const n=p&&!baca()&&!st.alat?p.dataset.pin:null,g=n!==st.sorot;st.sorot=n;
+      if(seret){if(seret.pan){const b=s.getBoundingClientRect();st.vb[0]=seret.v[0]-(e.clientX-seret.x)/b.width*st.vb[2];st.vb[1]=seret.v[1]-(e.clientY-seret.y)/b.height*st.vb[3];seret.ger=seret.ger||Math.hypot(e.clientX-seret.x,e.clientY-seret.y)>4}else{const x=kisi(kur[0]-seret.dx),y=kisi(kur[1]-seret.dy),k=seret.k;if(x==k.x&&y==k.y)return;if(!seret.ger){rekam();seret.ger=1}k.x=x;k.y=y}gambar()}
+      else if(st.kabel||st.alat||g)gambar()};
+    s.onpointerdown=e=>{kur=titik(e);if(e.button==2)return;const pin=e.target.closest('[data-pin]'),kb=e.target.closest('[data-w]'),kk=e.target.closest('[data-k]');if(baca()){seret={pan:1,x:e.clientX,y:e.clientY,v:[...st.vb]};return}
+      if(st.alat){rekam();R.k.push({id:idBaru(),j:st.alat,x:kisi(kur[0]),y:kisi(kur[1]),r:0,n:namaBaru(st.alat)});if(!e.shiftKey)alat(null);else pesan('Lepas Shift kalau sudah cukup.');ubah();return}
+      if(st.kabel){if(pin)selesaiKabel(pin.dataset.pin);else if(kb){const w=R.w[+kb.dataset.w];rekam();const id=idBaru(),x=kisi(kur[0]),y=kisi(kur[1]),pt=jalur(R,w);let best=0,bd=1e9,q=[x,y];for(let i=0;i<pt.length-1;i++){const[a,b]=[pt[i],pt[i+1]],cx=Math.max(Math.min(a[0],b[0]),Math.min(Math.max(a[0],b[0]),x)),cy=Math.max(Math.min(a[1],b[1]),Math.min(Math.max(a[1],b[1]),y)),dd=Math.hypot(cx-x,cy-y);if(dd<bd){bd=dd;best=i;q=[cx,cy]}}
+          R.k.push({id,j:'titik',x:q[0],y:q[1],r:0,n:''});R.w.splice(+kb.dataset.w,1,{a:w.a,b:id+':a',t:pt.slice(1,best+1)},{a:id+':a',b:w.b,t:pt.slice(best+1,-1)});R.w.push({a:st.kabel.a,b:id+':a',t:st.kabel.t});st.kabel=null;pesan('');ubah()}
+        else{st.kabel.t.push([kisi(kur[0]),kisi(kur[1])]);gambar()}return}
+      if(pin){st.kabel={a:pin.dataset.pin,t:[]};st.pilih={};pesan('Klik kaki tujuan. Klik kanvas untuk membelok, Esc untuk batal.');gambar();return}
+      if(kk){const k=R.k.find(z=>z.id==kk.dataset.k);st.pilih={k:k.id};seret={k,dx:kur[0]-k.x,dy:kur[1]-k.y};gambar();sisi();return}
+      if(kb){st.pilih={w:+kb.dataset.w};gambar();sisi();return}
+      if(st.pilih.k||st.pilih.w!=null){st.pilih={};sisi()}seret={pan:1,x:e.clientX,y:e.clientY,v:[...st.vb]};gambar()};
+    s.oncontextmenu=e=>{e.preventDefault();st.kabel=null;alat(null);pesan('');gambar()};
+    s.onwheel=e=>{e.preventDefault();const p=titik(e),f=e.deltaY>0?1.12:1/1.12,v=st.vb,w=Math.max(180,Math.min(4000,v[2]*f)),q=w/v[2];st.vb=[p[0]-(p[0]-v[0])*q,p[1]-(p[1]-v[1])*q,w,v[3]*q];gambar()};
+    if($('.pal'))$('.pal').onclick=e=>{const b=e.target.closest('[data-j]');if(b)alat(st.alat==b.dataset.j?null:b.dataset.j)};
+    const q=(i,f)=>{if($(i))$(i).onclick=f};q('#ps',()=>{st.vb=pas();gambar()});q('#hp',hapus);q('#pt',putarK);q('#ur',urung);q('#ul',ulang)}
+  const alat=j=>{st.alat=j;st.kabel=null;document.querySelectorAll('.pal [data-j]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j==j));if(j)pesan('Klik kanvas untuk menaruh '+JENIS[j].nama+'. Tahan Shift untuk menaruh beberapa.');if(st.mode=='edit')gambar()};
+  const urung=()=>{if(st.undo.length&&!baca()){const s=st.undo.pop();st.redo.push(JSON.stringify(R));pakai(s)}},ulang=()=>{if(st.redo.length&&!baca()){const s=st.redo.pop();st.undo.push(JSON.stringify(R));pakai(s)}};
+  function tut(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('dialog'))return;if(st.mode=='edit'){const k=e.key.toLowerCase();if(k=='escape'){st.kabel=null;alat(null);pesan('')}else if(k=='delete'||k=='backspace'){e.preventDefault();hapus()}else if(k=='r')putarK();else if((e.ctrlKey||e.metaKey)&&k=='z'){e.preventDefault();e.shiftKey?ulang():urung()}else if((e.ctrlKey||e.metaKey)&&k=='y'){e.preventDefault();ulang()}}
+    else if((e.key==' '||e.key=='Enter')&&e.target.closest&&e.target.closest('#kv')){e.preventDefault();const b=e.target.closest('[data-tb]');if(b){{const i=b.dataset.tb;st.tekan[i]=!st.tekan[i];tik();const n=$(`[data-tb="${i}"]`);n&&n.focus()}}else ketuk(e.target)}}
+  addEventListener('keydown',tut);
+  // --- uji
+  let tahan=null,t0=0,lama='';const kunci=i=>JENIS[R.k.find(k=>k.id==i).j].kunci;
+  function ketuk(t){const m=t.closest('[data-mcb]'),q=t.closest('[data-q]');if(m&&st.trip){st.trip=false;tik()}else if(q&&PLC.st!='on'){st.paksa^=1<<+q.dataset.q;tik()}}
+  function lepas(){if(seret){const g=seret.ger&&!seret.pan;seret=null;if(g)ubah()}if(tahan){const i=tahan;tahan=null;st.tekan[i]=false;tik()}}
+  addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas);
+  function pasangUji(){const s=SV();s.onpointerdown=e=>{const b=e.target.closest('[data-tb]');if(b){const i=b.dataset.tb;if(kunci(i)||e.shiftKey)st.tekan[i]=!st.tekan[i];else{st.tekan[i]=true;tahan=i}tik()}else ketuk(e.target)};
+    if(!R.w.length)pesan('Belum ada kabel. Rangkai dulu di mode Rangkai.');else if(!sw)pesan('Tahan tombol untuk menekan, Shift + klik untuk mengunci. Klik sensor untuk menaruh benda.')}
+  let akhir='',stlama='';
+  function tik(){if(!B||st.mode!='uji')return;const q=PLC.st=='on'?PLC.q:st.paksa;let h=hitung(R,st.tekan,st.trip?0:q,st.S);st.S.rl=h.rl||{};if(h.short&&!st.trip){st.trip=true;pesan('Hubung singkat! MCB trip. Bereskan kabelnya, lalu klik MCB di catu daya.')}
+    if(st.trip){h={i:0,on:{}};st.S.rl={}}PLC.kirim(h.i);st.hit=h;const L={hit:h,pos:st.S.pos,q:st.trip?0:q,tekan:st.tekan,trip:st.trip,run:PLC.st=='on',bisaPaksa:PLC.st!='on'},kc=JSON.stringify([L,R.w.length]);
+    if(kc!==akhir||!SV().firstChild){akhir=kc;const t=trainer(R,L),s=SV();s.setAttribute('viewBox',`0 0 ${t.W} ${t.H}`);s.setAttribute('preserveAspectRatio','xMidYMid meet');const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.tb;s.innerHTML=t.svg;if(f){const n=$(`[data-tb="${f}"]`);n&&n.focus({preventScroll:true})}}
+    for(const k of R.k){const n=JENIS[k.j].sil;if(!n||st.trip)continue;const a=!!h.on[k.id],b=!!(h.on2||{})[k.id];if(n==1)st.tuju[k.id]=a?1:0;else if(a!==b)st.tuju[k.id]=a?1:0}
+    if(st.trip)for(const k of R.k)if(JENIS[k.j].sil==1)st.tuju[k.id]=0;
+    catatUji(h);
+    const kn=$('#kon');kn.className='kon '+(PLC.st=='on'?'o':PLC.st=='node'?'w':'');kn.lastElementChild.textContent=PLC.st=='on'?'CX-Simulator terhubung':PLC.st=='node'?'Nyalakan CX-Simulator':'Jembatan belum jalan';
+    if(stlama!==PLC.st){stlama=PLC.st;sisi()}}
+  // silinder bergerak 0,8 detik ujung ke ujung
+  function dorong(){let g=false;for(const k of R.k){if(!JENIS[k.j].sil)continue;const t=st.tuju[k.id]||0,p=st.S.pos[k.id]||0;if(p!==t){st.S.pos[k.id]=t>p?Math.min(t,p+.075):Math.max(t,p-.075);g=true}}if(g)tik()}
+  function catatUji(h){if(PLC.st!='on'||baca()||st.trip)return;const A=R.k.filter(k=>st.tekan[k.id]).map(k=>k.n).join(', '),O=R.k.filter(k=>JENIS[k.j].koil&&(h.on[k.id]||(h.on2||{})[k.id])).map(k=>k.n+(JENIS[k.j].sil==2?(h.on[k.id]?' Y1':' Y2'):'')).join(', '),c=A+'|'+O;if(c===lama)return;const w=performance.now();if(!st.uji){if(!A)return void(lama=c);st.uji={baris:[],waktu:new Date().toISOString()};t0=w}if(!t0){t0=w;st.uji={baris:[],waktu:new Date().toISOString()}}lama=c;if(st.uji.baris.length>=300)return;st.uji.baris.push([+((w-t0)/1000).toFixed(1),A,O]);jadwal();sisi()}
+  ruang();if(D&&D.catatan&&!sw)pesan('Catatan guru: '+D.catatan)}
+try{const t=localStorage.getItem('labtema');if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(!CONTOH)SESI=simp.g('sesi');tampil();
+</script></body></html>
